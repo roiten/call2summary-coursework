@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GigaAM офлайн</string>
+    <string name="app_name">Call2Summary</string>
     <string name="download_model">Загрузить модель (~305 МБ)</string>
     <string name="pick_file">Выбрать аудиофайл</string>
     <string name="recognize">Распознать</string>
