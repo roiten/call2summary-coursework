@@ -1,27 +1,13 @@
 package app.gigastt.demo
 
-import android.net.Uri
+import app.gigastt.demo.domain.model.Speaker
+import app.gigastt.demo.domain.model.Summary
+import app.gigastt.demo.domain.model.TranscriptSegment
+import app.gigastt.demo.domain.model.Transcription
 import java.util.Locale
 
-data class Recording(
-    val uri: Uri,
-    val name: String,
-    val modifiedAt: Long,
-    val sizeBytes: Long
-)
-
-data class TranscriptTurn(
-    val speaker: Int?,
-    val startSeconds: Double,
-    val endSeconds: Double,
-    val text: String
-)
-
-sealed interface Transcription {
-    data object Processing : Transcription
-    data class Ready(val turns: List<TranscriptTurn>, val durationSeconds: Double) : Transcription
-    data class Failed(val message: String) : Transcription
-}
+// Доменные модели (Recording, Transcription, Summary, RecordingDetails) — единственный
+// источник правды; presentation их только показывает, поэтому отдельные UI-модели не нужны.
 
 internal data class AudioDocument(
     val documentId: String,
@@ -51,6 +37,11 @@ internal fun sortedAudioDocuments(documents: List<AudioDocument>): List<AudioDoc
             .thenBy { it.documentId }
     )
 
+/**
+ * Слово из движка распознавания. Оставлено здесь, потому что это формат ответа
+ * нативного движка, а не доменная модель: склейка слов в реплики — тоже
+ * ответственность слоя, который общается с движком.
+ */
 internal data class TranscriptWord(
     val text: String,
     val startSeconds: Double,
@@ -58,13 +49,19 @@ internal data class TranscriptWord(
     val speaker: UInt?
 )
 
-internal fun groupTranscriptTurns(words: List<TranscriptWord>): List<TranscriptTurn> {
+/**
+ * Склеивает слова в реплики по спикерам и паузам.
+ * Время переводится в миллисекунды — так его хранит `TRANSCRIPTION_SEGMENT`.
+ */
+internal fun groupTranscriptSegments(words: List<TranscriptWord>): List<TranscriptSegment> {
     if (words.isEmpty()) return emptyList()
     if (words.none { it.speaker != null }) {
         return listOf(
-            TranscriptTurn(
-                null, words.first().startSeconds, words.last().endSeconds,
-                words.joinToString(" ") { it.text }.trim()
+            TranscriptSegment(
+                speakerNumber = null,
+                startMs = (words.first().startSeconds * 1000).toLong(),
+                endMs = (words.last().endSeconds * 1000).toLong(),
+                text = words.joinToString(" ") { it.text }.trim()
             )
         )
     }
@@ -81,7 +78,7 @@ internal fun groupTranscriptTurns(words: List<TranscriptWord>): List<TranscriptT
     }
 
     val numbering = LinkedHashMap<UInt, Int>()
-    val turns = mutableListOf<TranscriptTurn>()
+    val segments = mutableListOf<TranscriptSegment>()
     var i = 0
     while (i < words.size) {
         val speaker = checkNotNull(speakers[i])
@@ -93,11 +90,13 @@ internal fun groupTranscriptTurns(words: List<TranscriptWord>): List<TranscriptT
             end = words[j].endSeconds
             j++
         }
-        turns += TranscriptTurn(
-            numbering.getOrPut(speaker) { numbering.size + 1 },
-            words[i].startSeconds, end, text.toString().trim()
+        segments += TranscriptSegment(
+            speakerNumber = numbering.getOrPut(speaker) { numbering.size + 1 },
+            startMs = (words[i].startSeconds * 1000).toLong(),
+            endMs = (end * 1000).toLong(),
+            text = text.toString().trim()
         )
         i = j
     }
-    return turns
+    return segments
 }

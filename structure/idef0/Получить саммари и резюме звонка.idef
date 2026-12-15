@@ -1,0 +1,380 @@
+{
+  "format": "cloneapp-model",
+  "version": 8,
+  "roots": {
+    "idef0": "dmxm714i20jfe8",
+    "dfd": "dmxm714i21qdfr",
+    "idef3": "dmxm714i225iy2",
+    "bpmn": "dmxm714i23apwp",
+    "epc": "dmxm714i24wda2",
+    "usecase": "dmxm714i25pqom",
+    "class": "dmxm714i265br4",
+    "sequence": "dmxm714i276thz",
+    "activity": "dmxm714i28brht",
+    "deployment": "dmxm714i29e07i",
+    "erd": "dmxm714i2azu17"
+  },
+  "diagrams": {
+    "dmxm714i20jfe8": {
+      "id": "dmxm714i20jfe8",
+      "notation": "idef0",
+      "status": "draft",
+      "boxes": [
+        {
+          "id": "bmxm9k7b4p748h",
+          "codeId": "a0",
+          "kind": "activity",
+          "name": "Обрабатывать записи телефонных разговоров",
+          "note": "",
+          "x": 398,
+          "y": 323,
+          "w": 340,
+          "h": 170
+        }
+      ],
+      "arrows": [
+        {
+          "id": "amxm9k7b4q0zil",
+          "codeId": "in_audio",
+          "label": "Аудиозаписи из папки",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 387,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "left"
+          },
+          "labelDx": 0,
+          "labelDy": -19
+        },
+        {
+          "id": "amxm9k7b4rw1rs",
+          "codeId": "in_cmd",
+          "label": "Команды пользователя",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 443,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "left"
+          },
+          "labelDx": -2,
+          "labelDy": 41
+        },
+        {
+          "id": "amxm9k7b4s843o",
+          "codeId": "c_152",
+          "label": "152-ФЗ",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 560,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "labelDx": 19,
+          "labelDy": -81
+        },
+        {
+          "id": "amxm9k7b4twezg",
+          "codeId": "c_store",
+          "label": "Требования магазина",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 464,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "labelDx": -148,
+          "labelDy": -84
+        },
+        {
+          "id": "amxm9k7b4uk97v",
+          "codeId": "c_settings",
+          "label": "Настройки обработки",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 672,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "labelDx": 17,
+          "labelDy": -80
+        },
+        {
+          "id": "amxm9k7b4vavak",
+          "codeId": "m_asr",
+          "label": "LLM",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 584,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "labelDx": -44,
+          "labelDy": 93
+        },
+        {
+          "id": "amxm9k7b4wgug0",
+          "codeId": "m_os",
+          "label": "ОС\nAndroid",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 640,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "labelDx": 9,
+          "labelDy": 95
+        },
+        {
+          "id": "amxm9k7b4xpndc",
+          "codeId": "m_db",
+          "label": "Локальная база данных",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 696,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "labelDx": 16,
+          "labelDy": 96,
+          "labelWidth": 117.13930683872286,
+          "labelHeight": 29.72855697042803
+        },
+        {
+          "id": "amxm9k7b4y3fit",
+          "codeId": "out_tr",
+          "label": "Транскрипт с метками говорящих",
+          "note": "",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 373,
+            "fixed": true
+          },
+          "squiggle": true,
+          "labelDx": 6,
+          "labelDy": -15
+        },
+        {
+          "id": "amxm9k7b4znnxz",
+          "codeId": "out_sum",
+          "label": "Краткое содержание разговора",
+          "note": "",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 415,
+            "fixed": true
+          },
+          "squiggle": true,
+          "labelDx": 5,
+          "labelDy": -15
+        },
+        {
+          "id": "amxm9k7b4106f0s",
+          "codeId": "out_exp",
+          "label": "Список записей",
+          "note": "",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 451,
+            "fixed": true
+          },
+          "squiggle": true,
+          "labelDx": 3,
+          "labelDy": -10
+        },
+        {
+          "id": "amxm9nfu5116slx",
+          "codeId": "arrow1",
+          "label": "Модель диаризации",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 520,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "labelDx": -85,
+          "labelDy": 92,
+          "labelWidth": 71.86076470162357,
+          "labelHeight": 19.954759495071357
+        },
+        {
+          "id": "amxm9p1sj12i4uu",
+          "codeId": "arrow2",
+          "label": "Модель транскрибации",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 432,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "squiggle": true,
+          "labelDx": -115,
+          "labelDy": 91,
+          "labelWidth": 95.68203559097367,
+          "labelHeight": 29.368264115484635
+        }
+      ]
+    },
+    "dmxm714i21qdfr": {
+      "id": "dmxm714i21qdfr",
+      "notation": "dfd",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i225iy2": {
+      "id": "dmxm714i225iy2",
+      "notation": "idef3",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i23apwp": {
+      "id": "dmxm714i23apwp",
+      "notation": "bpmn",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i24wda2": {
+      "id": "dmxm714i24wda2",
+      "notation": "epc",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i25pqom": {
+      "id": "dmxm714i25pqom",
+      "notation": "usecase",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i265br4": {
+      "id": "dmxm714i265br4",
+      "notation": "class",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i276thz": {
+      "id": "dmxm714i276thz",
+      "notation": "sequence",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i28brht": {
+      "id": "dmxm714i28brht",
+      "notation": "activity",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i29e07i": {
+      "id": "dmxm714i29e07i",
+      "notation": "deployment",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i2azu17": {
+      "id": "dmxm714i2azu17",
+      "notation": "erd",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    }
+  },
+  "meta": {
+    "name": "Получить саммари и резюме звонка",
+    "author": "Перевозчиков Д.А",
+    "purpose": "",
+    "viewpoint": "",
+    "created": "2026-12-13T18:44:52.875Z",
+    "modified": "2026-12-13T20:46:37.287Z"
+  },
+  "abc": {
+    "currency": "₽",
+    "timeUnit": "ч",
+    "show": false,
+    "centers": []
+  }
+}

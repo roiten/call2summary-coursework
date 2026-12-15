@@ -2,6 +2,7 @@ package app.gigastt.demo
 
 import android.app.Application
 import android.provider.DocumentsContract
+import app.gigastt.demo.di.AppContainer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,12 +12,26 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 
 class AppFlowTest {
     private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
     private val tree = DocumentsContract.buildTreeDocumentUri("app.gigastt.demo.test.documents", "calls")
+
+    /**
+     * Настройки живут в DataStore и переживают переустановку теста, поэтому
+     * второй прогон начинался бы не с онбординга, а с сохранённой сессии.
+     * Сбрасываем состояние через сам репозиторий: удалять файл напрямую нельзя —
+     * DataStore держит его открытым и после удаления перестаёт видеть папку.
+     */
+    @Before
+    fun resetPersistedSettings() = runBlocking {
+        val settings = AppContainer.get(app).settings
+        settings.setAudioDirUri(null)
+        settings.setConsentAccepted(false)
+    }
 
     @Test fun readyModelsSkipDownloadButEveryNewSessionStillRequiresConsentAndFolder() = runBlocking {
         val created = mutableListOf<File>()
@@ -44,15 +59,17 @@ class AppFlowTest {
                 model.selectFolder(tree)
                 withTimeout(5000) { while (model.state.loadingFiles) yield() }
                 assertNull(model.state.error)
-                assertEquals(listOf("new.m4a", "old.wav"), model.state.recordings.map { it.name })
+                assertEquals(listOf("new.m4a", "old.wav"), model.state.recordings.map { it.title })
                 model.continueFromFolder()
                 withTimeout(5000) { while (model.state.screen == AppScreen.Folder) yield() }
                 assertEquals(AppScreen.Recordings, model.state.screen)
                 assertFalse(model.state.downloading)
+                // Сессия сохраняется в DataStore: новый ViewModel сразу открывает список записей.
                 val secondStore = ViewModelStore().also(stores::add)
                 val second = ViewModelProvider(secondStore, ViewModelProvider.AndroidViewModelFactory(app))[AppViewModel::class.java]
-                assertEquals(AppScreen.Welcome, second.state.screen)
-                assertFalse(second.state.consent)
+                withTimeout(5000) { while (second.state.screen == AppScreen.Welcome) yield() }
+                assertEquals(AppScreen.Recordings, second.state.screen)
+                assertTrue(second.state.consent)
                 assertNull(second.state.folderUri)
                 withTimeout(5000) { while (!second.state.modelsReady) yield() }
                 assertTrue(second.state.modelsReady)

@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "GigaSttApp"
 include(":app")
+// LLM: llama.cpp через JNI (app/src/main/cpp), отдельный Gradle-модуль не нужен.

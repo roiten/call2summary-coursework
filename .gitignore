@@ -4,5 +4,15 @@ local.properties
 .idea/
 gigastt-src/
 ort-work/
+
+# Нативные библиотеки НЕ храним в git (несколько десятков МБ), их собирают скрипты:
+#   build_native.sh          -> libgigastt_uniffi.so, libonnxruntime.so
+#   build_llama_android.sh   -> libllama.so, libggml*.so, libc++_shared.so
+# Сборка проверяет наличие этих файлов (задача :app:verifyNativeLibs) и падает
+# с подсказкой, какой скрипт запустить.
 app/src/main/jniLibs/
 app/src/main/java/uniffi/
+
+# Кэш CMake/NDK от externalNativeBuild и локальные служебные файлы
+app/.cxx/
+.dsh/

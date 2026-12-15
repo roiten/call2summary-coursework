@@ -55,7 +55,8 @@ object ModelStore {
         )
     )
 
-    // Требуемое свободное место (~800 МБ с запасом под RNN-T и веса WeSpeaker)
+    // Требуемое свободное место (~800 МБ под RNN-T и веса WeSpeaker).
+    // Gemma (~1.4 ГБ) проверяется отдельно в LlmStore по данным tensor-cache.json.
     private const val NEEDED_BYTES = 800L * 1024 * 1024
 
     fun dir(ctx: Context) = File(ctx.filesDir, "gigastt_models")

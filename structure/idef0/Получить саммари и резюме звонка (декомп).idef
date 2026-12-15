@@ -1,0 +1,765 @@
+{
+  "format": "cloneapp-model",
+  "version": 8,
+  "meta": {
+    "name": "Получить саммари и резюме звонка",
+    "author": "Перевозчиков Д.А",
+    "purpose": "",
+    "viewpoint": "",
+    "created": "2026-12-13T18:44:52.875Z",
+    "modified": "2026-12-13T20:46:15.870Z"
+  },
+  "abc": {
+    "currency": "₽",
+    "timeUnit": "ч",
+    "centers": [],
+    "show": false
+  },
+  "roots": {
+    "idef0": "dmxm714i20jfe8",
+    "dfd": "dmxm714i21qdfr",
+    "idef3": "dmxm714i225iy2",
+    "bpmn": "dmxm714i23apwp",
+    "epc": "dmxm714i24wda2",
+    "usecase": "dmxm714i25pqom",
+    "class": "dmxm714i265br4",
+    "sequence": "dmxm714i276thz",
+    "activity": "dmxm714i28brht",
+    "deployment": "dmxm714i29e07i",
+    "erd": "dmxm714i2azu17"
+  },
+  "diagrams": {
+    "dmxm714i20jfe8": {
+      "id": "dmxm714i20jfe8",
+      "notation": "idef0",
+      "status": "publication",
+      "boxes": [
+        {
+          "note": "",
+          "id": "bmxm9k7b4p748h",
+          "kind": "activity",
+          "w": 340,
+          "h": 170,
+          "name": "Обрабатывать записи телефонных разговоров",
+          "x": 398,
+          "y": 323,
+          "codeId": "a0",
+          "child": "dmxmazqz0178dcx"
+        }
+      ],
+      "arrows": [
+        {
+          "note": "",
+          "id": "amxm9k7b4q0zil",
+          "label": "Аудиозаписи из папки",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 387,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "left"
+          },
+          "codeId": "in_audio",
+          "labelDx": 0,
+          "labelDy": -19
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4rw1rs",
+          "label": "Команды пользователя",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 443,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "left"
+          },
+          "codeId": "in_cmd",
+          "labelDx": -2,
+          "labelDy": 41
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4s843o",
+          "label": "152-ФЗ",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 560,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "codeId": "c_152",
+          "labelDx": 19,
+          "labelDy": -81
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4twezg",
+          "label": "Требования магазина",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 464,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "codeId": "c_store",
+          "labelDx": -148,
+          "labelDy": -84
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4uk97v",
+          "label": "Настройки обработки",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 672,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "top"
+          },
+          "codeId": "c_settings",
+          "labelDx": 17,
+          "labelDy": -80
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4vavak",
+          "label": "LLM",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 584,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "codeId": "m_asr",
+          "labelDx": -44,
+          "labelDy": 93
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4wgug0",
+          "label": "ОС\nAndroid",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 640,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "codeId": "m_os",
+          "labelDx": 9,
+          "labelDy": 95
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4xpndc",
+          "label": "Локальная база данных",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 696,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "codeId": "m_db",
+          "labelWidth": 117.13930683872286,
+          "labelHeight": 29.72855697042803,
+          "labelDx": 16,
+          "labelDy": 96
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4y3fit",
+          "label": "Транскрипт с метками говорящих",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 373,
+            "fixed": true
+          },
+          "codeId": "out_tr",
+          "labelDx": 6,
+          "labelDy": -15,
+          "squiggle": true
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4znnxz",
+          "label": "Список записей",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 415,
+            "fixed": true
+          },
+          "codeId": "out_sum",
+          "labelDx": 5,
+          "labelDy": -15,
+          "squiggle": true
+        },
+        {
+          "note": "",
+          "id": "amxm9k7b4106f0s",
+          "label": "Краткое содержание разговора",
+          "from": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 451,
+            "fixed": true
+          },
+          "codeId": "out_exp",
+          "labelDx": 3,
+          "labelDy": -10,
+          "squiggle": true
+        },
+        {
+          "id": "amxm9nfu5116slx",
+          "label": "Модель диаризации",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 520,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "codeId": "arrow1",
+          "labelDx": -85,
+          "labelDy": 92,
+          "labelWidth": 71.86076470162357,
+          "labelHeight": 19.954759495071357
+        },
+        {
+          "id": "amxm9p1sj12i4uu",
+          "label": "Модель транскрибации",
+          "note": "",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 432,
+            "fixed": true
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxm9k7b4p748h",
+            "side": "bottom"
+          },
+          "codeId": "arrow2",
+          "squiggle": true,
+          "labelDx": -115,
+          "labelDy": 91,
+          "labelWidth": 95.68203559097367,
+          "labelHeight": 29.368264115484635
+        }
+      ]
+    },
+    "dmxm714i21qdfr": {
+      "id": "dmxm714i21qdfr",
+      "notation": "dfd",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i225iy2": {
+      "id": "dmxm714i225iy2",
+      "notation": "idef3",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i23apwp": {
+      "id": "dmxm714i23apwp",
+      "notation": "bpmn",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i24wda2": {
+      "id": "dmxm714i24wda2",
+      "notation": "epc",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i25pqom": {
+      "id": "dmxm714i25pqom",
+      "notation": "usecase",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i265br4": {
+      "id": "dmxm714i265br4",
+      "notation": "class",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i276thz": {
+      "id": "dmxm714i276thz",
+      "notation": "sequence",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i28brht": {
+      "id": "dmxm714i28brht",
+      "notation": "activity",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i29e07i": {
+      "id": "dmxm714i29e07i",
+      "notation": "deployment",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxm714i2azu17": {
+      "id": "dmxm714i2azu17",
+      "notation": "erd",
+      "status": "working",
+      "boxes": [],
+      "arrows": []
+    },
+    "dmxmazqz0178dcx": {
+      "id": "dmxmazqz0178dcx",
+      "notation": "idef0",
+      "parent": {
+        "diagram": "dmxm714i20jfe8",
+        "box": "bmxm9k7b4p748h"
+      },
+      "status": "draft",
+      "boxes": [
+        {
+          "note": "",
+          "id": "bmxmazqz013rmre",
+          "kind": "activity",
+          "name": "Обнаруживать\nновые записи",
+          "w": 168,
+          "h": 88,
+          "x": 116,
+          "y": 148,
+          "codeId": "process1"
+        },
+        {
+          "note": "",
+          "id": "bmxmazqz014c67d",
+          "kind": "activity",
+          "name": "Расшифровать запись\nс диаризацией",
+          "w": 168,
+          "h": 88,
+          "x": 324,
+          "y": 244,
+          "codeId": "process2"
+        },
+        {
+          "note": "",
+          "id": "bmxmazqz015yf48",
+          "kind": "activity",
+          "name": "Формировать\nкраткое содержание",
+          "w": 168,
+          "h": 88,
+          "x": 532,
+          "y": 348,
+          "codeId": "process3"
+        },
+        {
+          "note": "",
+          "id": "bmxmazqz016brf8",
+          "kind": "activity",
+          "name": "Хранить и выдавать\nрезультаты",
+          "w": 168,
+          "h": 88,
+          "x": 740,
+          "y": 444,
+          "codeId": "process4"
+        }
+      ],
+      "arrows": [
+        {
+          "note": "",
+          "id": "amxmazqz0185eao",
+          "label": "",
+          "parent": "amxm9k7b4q0zil",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 320
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz013rmre",
+            "side": "left"
+          },
+          "codeId": "arrow1",
+          "labelWidth": 87.07854200413222,
+          "labelHeight": 15.72634717690309,
+          "labelDx": -1,
+          "labelDy": -12
+        },
+        {
+          "note": "",
+          "id": "amxmazqz0190kay",
+          "label": "",
+          "parent": "amxm9k7b4rw1rs",
+          "from": {
+            "t": "border",
+            "side": "left",
+            "at": 680
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "left"
+          },
+          "codeId": "arrow2",
+          "labelDx": 301,
+          "labelDy": 53
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01ajaye",
+          "label": "",
+          "parent": "amxm9k7b4s843o",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 536
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz014c67d",
+            "side": "top"
+          },
+          "codeId": "arrow3"
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01bxosf",
+          "label": "",
+          "parent": "amxm9k7b4twezg",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 224
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz013rmre",
+            "side": "top"
+          },
+          "codeId": "arrow4",
+          "labelDx": 11,
+          "labelDy": 0
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01cg9xy",
+          "label": "",
+          "parent": "amxm9k7b4uk97v",
+          "from": {
+            "t": "border",
+            "side": "top",
+            "at": 896
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz015yf48",
+            "side": "top"
+          },
+          "codeId": "arrow5",
+          "labelDx": 9,
+          "labelDy": 1
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01dv3cw",
+          "label": "",
+          "parent": "amxm9k7b4vavak",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 608
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz015yf48",
+            "side": "bottom"
+          },
+          "codeId": "arrow6",
+          "labelDx": 16,
+          "labelDy": 83
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01e5w3m",
+          "label": "",
+          "parent": "amxm9k7b4wgug0",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 792
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "bottom"
+          },
+          "codeId": "arrow7",
+          "labelDx": 8,
+          "labelDy": 1
+        },
+        {
+          "note": "",
+          "id": "amxmazqz01fjef2",
+          "label": "",
+          "parent": "amxm9k7b4xpndc",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 976
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "bottom"
+          },
+          "codeId": "arrow8",
+          "labelDx": 10,
+          "labelDy": 1
+        },
+        {
+          "note": "",
+          "id": "amxmazqz11g0p6m",
+          "label": "",
+          "parent": "amxm9k7b4y3fit",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 466,
+            "fixed": true
+          },
+          "codeId": "arrow9",
+          "labelDx": 0,
+          "labelDy": 7,
+          "labelWidth": 193.04980182108613,
+          "labelHeight": 30.258869017717927
+        },
+        {
+          "note": "",
+          "id": "amxmazqz11hwj44",
+          "label": "",
+          "parent": "amxm9k7b4znnxz",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 488,
+            "fixed": true
+          },
+          "codeId": "arrow10",
+          "labelDx": -46,
+          "labelDy": 0
+        },
+        {
+          "note": "",
+          "id": "amxmazqz11ikztz",
+          "label": "",
+          "parent": "amxm9k7b4106f0s",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "right"
+          },
+          "to": {
+            "t": "border",
+            "side": "right",
+            "at": 576
+          },
+          "codeId": "arrow11",
+          "labelDx": -4,
+          "labelDy": -1,
+          "labelWidth": 191.4722226027908,
+          "labelHeight": 17.635669396172887
+        },
+        {
+          "note": "",
+          "id": "amxmazqz11jqmcf",
+          "label": "",
+          "parent": "amxm9nfu5116slx",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 500
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz014c67d",
+            "side": "bottom"
+          },
+          "codeId": "arrow12",
+          "labelDx": 18,
+          "labelDy": 135
+        },
+        {
+          "note": "",
+          "id": "amxmazqz11kwv2h",
+          "label": "",
+          "parent": "amxm9p1sj12i4uu",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 300
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz014c67d",
+            "side": "bottom"
+          },
+          "codeId": "arrow13",
+          "labelDx": -151,
+          "labelDy": 152
+        },
+        {
+          "note": "",
+          "id": "amxmb6kd71ls05p",
+          "label": "Запись",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz013rmre",
+            "side": "right"
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz014c67d",
+            "side": "left"
+          },
+          "codeId": "arrow14",
+          "labelDx": 13,
+          "labelDy": -16
+        },
+        {
+          "note": "",
+          "id": "amxmb6kd71m93v9",
+          "label": "Транскрипт",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz014c67d",
+            "side": "right"
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz015yf48",
+            "side": "left"
+          },
+          "codeId": "arrow15",
+          "labelDx": 10,
+          "labelDy": -11
+        },
+        {
+          "note": "",
+          "id": "amxmb6kd71n2miv",
+          "label": "Результаты",
+          "from": {
+            "t": "box",
+            "box": "bmxmazqz015yf48",
+            "side": "right"
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz016brf8",
+            "side": "left"
+          },
+          "codeId": "arrow16",
+          "labelDx": 8,
+          "labelDy": -6
+        },
+        {
+          "note": "",
+          "id": "amxmb6kd71o5vs6",
+          "label": "Менеджер фоновых задач ОС",
+          "from": {
+            "t": "border",
+            "side": "bottom",
+            "at": 216
+          },
+          "to": {
+            "t": "box",
+            "box": "bmxmazqz013rmre",
+            "side": "bottom"
+          },
+          "codeId": "arrow17",
+          "labelDx": -122,
+          "labelDy": 201,
+          "labelWidth": 100.01406507843166,
+          "labelHeight": 19.13682641154844
+        }
+      ]
+    }
+  }
+}

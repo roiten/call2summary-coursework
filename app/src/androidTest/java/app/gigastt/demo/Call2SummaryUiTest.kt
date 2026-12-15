@@ -9,6 +9,10 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
+import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.Summary
+import app.gigastt.demo.domain.model.TranscriptSegment
+import app.gigastt.demo.domain.model.Transcription
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -30,7 +34,8 @@ class Call2SummaryUiTest {
                     onConsent = { state = state.copy(consent = it) },
                     onAccept = { state = state.copy(screen = AppScreen.Folder) },
                     onPickFolder = { picked = true }, onContinue = {}, onDownload = {},
-                    onRefresh = {}, onOpenRecording = {}, onRetryTranscription = {}, onBack = {})
+                    onRefresh = {}, onOpenRecording = {}, onRetryTranscription = {}, onCancelTranscription = {},
+                    onGetSummary = {}, onBack = {})
             }
         }
         screenshot("welcome")
@@ -54,7 +59,7 @@ class Call2SummaryUiTest {
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 1.5f)
             ) {
                 Call2SummaryTheme {
-                    Call2SummaryApp(state, {}, { state = state.copy(consent = it) }, {}, {}, {}, {}, {}, {}, {}, {})
+                    Call2SummaryApp(state, {}, { state = state.copy(consent = it) }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                 }
             }
         }
@@ -67,7 +72,7 @@ class Call2SummaryUiTest {
         var retried = false
         compose.setContent {
             Call2SummaryTheme {
-                Call2SummaryApp(state, {}, {}, {}, {}, {}, { retried = true }, {}, {}, {}, {})
+                Call2SummaryApp(state, {}, {}, {}, {}, {}, { retried = true }, {}, {}, {}, {}, {}, {})
             }
         }
         compose.onNodeWithTag("model-progress").assertIsDisplayed()
@@ -81,8 +86,8 @@ class Call2SummaryUiTest {
 
     @Test fun listShowsRealNamesAndDoesNotOfferUnimplementedSections() {
         val records = listOf(
-            Recording(Uri.parse("content://test/2"), "Звонок 17 ноября.m4a", 1794902400000, 2048000),
-            Recording(Uri.parse("content://test/1"), "Очень длинное имя записи разговора с несколькими участниками.wav", 1794816000000, 1024000)
+            Recording(title = "Звонок 17 ноября.m4a", fileUri = "content://test/2", dateTime = 1794902400000, sizeBytes = 2048000),
+            Recording(title = "Очень длинное имя записи разговора с несколькими участниками.wav", fileUri = "content://test/1", dateTime = 1794816000000, sizeBytes = 1024000)
         )
         var opened: Recording? = null
         compose.setContent {
@@ -95,17 +100,21 @@ class Call2SummaryUiTest {
         compose.onNodeWithText("Избранное").assertDoesNotExist()
         compose.onNodeWithText("Настройки").assertDoesNotExist()
         screenshot("recordings")
-        compose.onNodeWithText(records.first().name).performClick()
+        compose.onNodeWithText(records.first().title).performClick()
         compose.runOnIdle { assertEquals(records.first(), opened) }
     }
 
     @Test fun listPositionSurvivesOpeningAndClosingRecording() {
-        val records = (0..40).map { Recording(Uri.parse("content://test/$it"), "Запись $it.wav", 1000L, 100L) }
+        val records = (0..40).map {
+            Recording(title = "Запись $it.wav", fileUri = "content://test/$it", dateTime = 1000L, sizeBytes = 100L)
+        }
         var state by mutableStateOf(AppUiState(screen = AppScreen.Recordings, recordings = records, folderName = "Calls"))
         compose.setContent {
             Call2SummaryTheme {
                 Call2SummaryApp(state, {}, {}, {}, {}, {}, {}, {},
                     { state = state.copy(screen = AppScreen.Detail, selectedRecording = it) }, {},
+                    {},
+                    {},
                     { state = state.copy(screen = AppScreen.Recordings, selectedRecording = null) })
             }
         }
@@ -141,25 +150,115 @@ class Call2SummaryUiTest {
     @Test fun detailTransitionsFromPreloaderToTranscriptAndKeepsSummaryPlaceholder() {
         val audio = audioFile()
         try {
-            val recording = Recording(Uri.fromFile(audio), "Запись разговора.wav", 1794902400000, audio.length())
+            val recording = Recording(
+                title = "Запись разговора.wav",
+                fileUri = Uri.fromFile(audio).toString(),
+                dateTime = 1794902400000,
+                sizeBytes = audio.length()
+            )
             var transcript by mutableStateOf<Transcription>(Transcription.Processing)
+            var summary by mutableStateOf<Summary?>(null)
+            var summaryRequests = 0
+            var cancelRequests = 0
             compose.setContent {
-                Call2SummaryTheme { RecordingDetailScreen(recording, transcript, {}, {}) }
+                Call2SummaryTheme {
+                    RecordingDetailScreen(
+                        recording = recording,
+                        transcription = transcript,
+                        summary = summary,
+                        summarizing = false,
+                        summaryProgress = "",
+                        transcriptionPercent = 0,
+                        summaryError = null,
+                        onRetry = {},
+                        onCancel = { cancelRequests++ },
+                        onGetSummary = { summaryRequests++ },
+                        onBack = {}
+                    )
+                }
             }
-            compose.onNodeWithText("Создаётся...").assertIsDisplayed()
+            compose.onNodeWithText("Создаётся...").assertDoesNotExist()
             compose.onNodeWithTag("transcription-progress").assertIsDisplayed()
+            // Кнопка резюме недоступна, пока транскрипт не готов.
+            compose.onNodeWithTag("get-summary-button").assertIsNotEnabled()
+            // Пока идёт распознавание, внизу есть единственное нужное действие — отмена.
+            compose.onNodeWithTag("cancel-transcription-button").assertIsDisplayed()
+            compose.onNodeWithText("Отменить расшифровку").assertIsDisplayed()
+            compose.onNodeWithTag("cancel-transcription-button").performClick()
+            compose.runOnIdle { assertEquals(1, cancelRequests) }
             screenshot("detail-processing")
             compose.runOnIdle {
-                transcript = Transcription.Ready(listOf(
-                    TranscriptTurn(1, 0.0, 1.0, "Здравствуйте. Давайте обсудим встречу."),
-                    TranscriptTurn(2, 1.0, 2.0, "Хорошо, завтра в десять часов.")
-                ), 3.0)
+                transcript = Transcription.Ready(
+                    listOf(
+                        TranscriptSegment(speakerNumber = 1, startMs = 0, endMs = 1000, text = "Здравствуйте. Давайте обсудим встречу."),
+                        TranscriptSegment(speakerNumber = 2, startMs = 1000, endMs = 2000, text = "Хорошо, завтра в десять часов.")
+                    ),
+                    3000
+                )
             }
             compose.onNodeWithTag("transcription-progress").assertDoesNotExist()
+            // Кнопка отмены исчезает вместе с индикатором — отменять уже нечего.
+            compose.onNodeWithTag("cancel-transcription-button").assertDoesNotExist()
             compose.onNodeWithText("Собеседник 1").assertIsDisplayed()
             compose.onNodeWithText("Хорошо, завтра в десять часов.").assertIsDisplayed()
             compose.onNodeWithContentDescription("Копировать расшифровку").assertIsDisplayed()
+            // После готовности транскрипта кнопка активна и вызывает запрос резюме.
+            compose.onNodeWithTag("get-summary-button").assertIsEnabled()
+            compose.onNodeWithTag("get-summary-button").performClick()
+            compose.runOnIdle { assertEquals(1, summaryRequests) }
             screenshot("detail-ready")
+        } finally { audio.delete() }
+    }
+
+    @Test fun summaryStreamsIntoUiAndIsCopyable() {
+        val audio = audioFile()
+        try {
+            var summary by mutableStateOf<Summary?>(null)
+            var summarizing by mutableStateOf(false)
+            var progressText by mutableStateOf("")
+            val transcript = Transcription.Ready(
+                listOf(TranscriptSegment(speakerNumber = 1, startMs = 0, endMs = 2000, text = "Давайте созвонимся завтра.")),
+                3000
+            )
+            compose.setContent {
+                Call2SummaryTheme {
+                    RecordingDetailScreen(
+                        recording = Recording(
+                            title = "Запись.wav",
+                            fileUri = Uri.fromFile(audio).toString(),
+                            dateTime = 0,
+                            sizeBytes = audio.length()
+                        ),
+                        transcription = transcript,
+                        summary = summary,
+                        summarizing = summarizing,
+                        summaryProgress = progressText,
+                        transcriptionPercent = 0,
+                        summaryError = null,
+                        onRetry = {},
+                        onCancel = {},
+                        onGetSummary = {},
+                        onBack = {}
+                    )
+                }
+            }
+            compose.onNodeWithText("Нажмите «Получить резюме», чтобы получить краткое содержание разговора.")
+                .assertIsDisplayed()
+            compose.runOnIdle {
+                summarizing = true
+                // Так выглядит длинный разговор: UI обязан показать номер фрагмента,
+                // иначе многоминутное ожидание выглядит как зависание.
+                progressText = "Обрабатываю фрагмент 2 из 5…"
+            }
+            compose.onNodeWithText("Обрабатываю фрагмент 2 из 5…").assertIsDisplayed()
+            screenshot("summary-processing")
+            compose.runOnIdle {
+                summarizing = false
+                summary = Summary("Договорились созвониться завтра.")
+            }
+            compose.onNodeWithTag("summary-text").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Копировать резюме").assertIsDisplayed()
+            screenshot("summary-ready")
         } finally { audio.delete() }
     }
 
@@ -170,14 +269,31 @@ class Call2SummaryUiTest {
             var transcript by mutableStateOf<Transcription>(Transcription.Failed("Файл повреждён"))
             compose.setContent {
                 Call2SummaryTheme {
-                    RecordingDetailScreen(Recording(Uri.fromFile(audio), "Запись.wav", 0, audio.length()), transcript, { retried = true }, {})
+                    RecordingDetailScreen(
+                        recording = Recording(
+                            title = "Запись.wav",
+                            fileUri = Uri.fromFile(audio).toString(),
+                            dateTime = 0,
+                            sizeBytes = audio.length()
+                        ),
+                        transcription = transcript,
+                        summary = null,
+                        summarizing = false,
+                        summaryProgress = "",
+                        transcriptionPercent = 0,
+                        summaryError = null,
+                        onRetry = { retried = true },
+                        onCancel = {},
+                        onGetSummary = {},
+                        onBack = {}
+                    )
                 }
             }
             compose.onNodeWithText("Файл повреждён").assertIsDisplayed()
             compose.onNodeWithText("Повторить расшифровку").performClick()
             compose.runOnIdle {
                 assertTrue(retried)
-                transcript = Transcription.Ready(emptyList(), 3.0)
+                transcript = Transcription.Ready(emptyList(), 3000)
             }
             compose.onNodeWithText("Речь не найдена. Попробуйте другую запись.").assertIsDisplayed()
         } finally { audio.delete() }
