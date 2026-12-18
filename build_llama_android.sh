@@ -57,6 +57,7 @@ cmake -S "$SRC" -B "$BUILD" \
   -DLLAMA_BUILD_SERVER=OFF \
   -DLLAMA_CURL=OFF \
   -DGGML_NATIVE=OFF \
+  -DGGML_CPU_ARM_ARCH="armv8.2-a+dotprod+fp16" \
   -DGGML_OPENMP=OFF \
   -DGGML_VULKAN=OFF \
   > /tmp/llama_cfg.log 2>&1 || { tail -30 /tmp/llama_cfg.log; exit 1; }

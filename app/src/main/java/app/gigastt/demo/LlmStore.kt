@@ -7,7 +7,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Хранилище и загрузка весов Gemma для [LlamaBridge] (llama.cpp).
+ * Хранилище и загрузка весов Ruadapt Qwen3 4B для [LlamaBridge] (llama.cpp).
  *
  * Один файл GGUF вместо россыпи шардов MLC: `model_id`/`url` берутся из
  * `assets/llm-model.json`, файл кладётся в подкаталог моделей рядом с GigaAM.
@@ -51,47 +51,65 @@ object LlmStore {
         return AppEntry(modelId = modelId, fileName = fileName, modelUrl = modelUrl, sizeBytes = size)
     }
 
-    /** Готовность: файл есть и не подозрительно мал. */
+    /** Готовность: файл есть и по размеру совпадает с ожидаемым (±1 %). */
     fun isReady(ctx: Context): Boolean = runCatching {
         val entry = appEntry(ctx)
-        val file = modelFile(ctx, entry)
-        file.isFile && file.length() > MIN_READY_BYTES
+        sizeMatches(modelFile(ctx, entry), entry)
     }.getOrDefault(false)
 
     private const val MIN_READY_BYTES = 100L * 1024 * 1024
+
+    internal fun sizeMatches(file: File, entry: AppEntry): Boolean {
+        if (!file.isFile) return false
+        val len = file.length()
+        if (entry.sizeBytes <= 0) return len > MIN_READY_BYTES
+        return kotlin.math.abs(len - entry.sizeBytes) <= entry.sizeBytes / 100
+    }
+
+    /** Размер загрузки в МБ для экрана моделей. */
+    fun sizeMb(ctx: Context): Long = runCatching { appEntry(ctx).sizeBytes / (1024 * 1024) }.getOrDefault(0L)
 
     /** Блокирующий метод — вызывать только из фонового потока. */
     fun download(ctx: Context, onProgress: (String) -> Unit) {
         val entry = appEntry(ctx)
         val dir = dir(ctx).apply { mkdirs() }
         val target = modelFile(ctx, entry)
-        if (target.isFile && target.length() > MIN_READY_BYTES) {
-            onProgress("Gemma: уже загружена")
+        if (sizeMatches(target, entry)) {
+            onProgress("$LABEL: уже загружена")
             return
         }
-        val need = if (entry.sizeBytes > 0) entry.sizeBytes else 1_500L * 1024 * 1024
-        if (dir.usableSpace < need + 100L * 1024 * 1024) {
+        // Старые веса (Gemma и др.) удаляем до загрузки: два GGUF могут не поместиться.
+        dir.listFiles()?.forEach { f ->
+            val stale = f.isFile && f.name != target.name && f.name != target.name + ".part" &&
+                (f.name.endsWith(".gguf") || f.name.endsWith(".gguf.part"))
+            if (stale) f.delete()
+        }
+        if (target.isFile) target.delete()
+
+        val need = if (entry.sizeBytes > 0) entry.sizeBytes else 2_500L * 1024 * 1024
+        val part = File(dir, entry.fileName + ".part")
+        val have = if (part.isFile) part.length() else 0L
+        if (dir.usableSpace < need - have + 200L * 1024 * 1024) {
             throw IOException(
-                "Недостаточно свободного места для Gemma: нужно ~" + (need / (1024 * 1024) + 100) + " МБ"
+                "Недостаточно свободного места для $LABEL: нужно ~" + (need / (1024 * 1024) + 200) + " МБ"
             )
         }
 
-        onProgress("Gemma: подготовка…")
-        val part = File(dir, entry.fileName + ".part")
-        // .part НЕ удаляем: обрыв сети на 1.3–1.7 ГБ не должен начинать загрузку с нуля.
-        HttpFetch.download(entry.modelUrl, part, "Gemma", onProgress)
+        onProgress("$LABEL: подготовка…")
+        // .part НЕ удаляем: обрыв сети не должен начинать загрузку с нуля.
+        HttpFetch.download(entry.modelUrl, part, LABEL, onProgress)
 
-        // Точный размер уже проверен по Content-Length в HttpFetch.
-        // Здесь — только грубая проверка, что скачался действительно GGUF,
-        // а не страница ошибки: хардкод байт в ассете устает от кванта к кванту.
-        if (part.length() < MIN_READY_BYTES) {
-            throw IOException("Файл Gemma слишком мал: " + part.length() + " байт")
+        if (!sizeMatches(part, entry)) {
+            val got = part.length()
+            part.delete()
+            throw IOException("Файл $LABEL скачан не полностью: $got байт, ожидалось ${entry.sizeBytes}")
         }
         if (!part.renameTo(target)) throw IOException("Не удалось сохранить " + entry.fileName)
-        onProgress("Gemma: готово")
+        onProgress("$LABEL: готово")
     }
-}
 
+    internal const val LABEL = "Ruadapt Qwen3 4B"
+}
 /** Минимальный HTTP-загрузчик с прогрессом и докачкой — для одного файла GGUF. */
 internal object HttpFetch {
 

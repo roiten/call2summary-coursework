@@ -13,8 +13,12 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
@@ -29,6 +34,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -49,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -432,7 +439,6 @@ fun RecordingPlayerBar(player: RecordingPlayer) {
     val ready = player.isReady && error == null
     val displayedPosition = draggedPosition?.roundToInt()?.coerceIn(0, player.durationMs)
         ?: player.positionMs
-    val timeLabel = "${formatPlaybackTime(displayedPosition)} / ${formatPlaybackTime(player.durationMs)}"
 
     LaunchedEffect(ready) {
         if (!ready) draggedPosition = null
@@ -445,114 +451,134 @@ fun RecordingPlayerBar(player: RecordingPlayer) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Slider(
-                value = (draggedPosition ?: player.positionMs.toFloat())
-                    .coerceIn(0f, player.durationMs.coerceAtLeast(1).toFloat()),
-                onValueChange = { draggedPosition = it },
-                onValueChangeFinished = {
-                    draggedPosition?.let { if (ready) player.seekTo(it.roundToInt()) }
-                    draggedPosition = null
-                },
-                valueRange = 0f..player.durationMs.coerceAtLeast(1).toFloat(),
-                enabled = ready && player.durationMs > 0,
-                interactionSource = interactionSource,
-                thumb = {
-                    SliderDefaults.Thumb(
-                        interactionSource = interactionSource,
-                        enabled = ready && player.durationMs > 0,
-                        thumbSize = DpSize(4.dp, 20.dp)
-                    )
-                },
-                track = { sliderState ->
-                    SliderDefaults.Track(
-                        sliderState = sliderState,
-                        enabled = ready && player.durationMs > 0,
-                        modifier = Modifier.height(4.dp),
-                        drawStopIndicator = null
-                    )
-                },
+        Column(Modifier.navigationBarsPadding()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics {
-                        contentDescription = "Позиция воспроизведения"
-                        stateDescription = "${formatPlaybackTime(displayedPosition)} из ${formatPlaybackTime(player.durationMs)}"
-                    }
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                IconButton(
-                    onClick = player::toggle,
-                    enabled = ready,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (!ready && error == null) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .semantics { contentDescription = "Загрузка записи" },
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Icon(
-                            imageVector = if (player.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            contentDescription = if (player.isPlaying) {
-                                "Приостановить воспроизведение"
-                            } else {
-                                "Воспроизвести запись"
+                    Text(
+                        text = formatPlaybackTime(displayedPosition),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Slider(
+                        value = (draggedPosition ?: player.positionMs.toFloat())
+                            .coerceIn(0f, player.durationMs.coerceAtLeast(1).toFloat()),
+                        onValueChange = { draggedPosition = it },
+                        onValueChangeFinished = {
+                            draggedPosition?.let { if (ready) player.seekTo(it.roundToInt()) }
+                            draggedPosition = null
+                        },
+                        valueRange = 0f..player.durationMs.coerceAtLeast(1).toFloat(),
+                        enabled = ready && player.durationMs > 0,
+                        interactionSource = interactionSource,
+                        thumb = {
+                            SliderDefaults.Thumb(
+                                interactionSource = interactionSource,
+                                enabled = ready && player.durationMs > 0,
+                                thumbSize = DpSize(4.dp, 16.dp)
+                            )
+                        },
+                        track = { sliderState ->
+                            SliderDefaults.Track(
+                                sliderState = sliderState,
+                                enabled = ready && player.durationMs > 0,
+                                modifier = Modifier.height(4.dp),
+                                drawStopIndicator = null
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics {
+                                contentDescription = "Позиция воспроизведения"
+                                stateDescription = "${formatPlaybackTime(displayedPosition)} из ${formatPlaybackTime(player.durationMs)}"
                             }
+                    )
+                    Text(
+                        text = formatPlaybackTime(player.durationMs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    IconButton(
+                        onClick = { player.seekTo(player.positionMs - 10_000) },
+                        enabled = ready && player.durationMs > 0,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         )
+                    ) {
+                        Icon(Icons.Filled.Replay10, contentDescription = "Назад на 10 секунд")
+                    }
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                            .clickable(enabled = ready, onClick = player::toggle),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!ready && error == null) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .semantics { contentDescription = "Загрузка записи" },
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (player.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                contentDescription = if (player.isPlaying) {
+                                    "Приостановить воспроизведение"
+                                } else {
+                                    "Воспроизвести запись"
+                                },
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = {
+                            player.seekTo(
+                                (player.positionMs.toLong() + 10_000L)
+                                    .coerceAtMost(player.durationMs.toLong()).toInt()
+                            )
+                        },
+                        enabled = ready && player.durationMs > 0,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Icon(Icons.Filled.Forward10, contentDescription = "Вперёд на 10 секунд")
                     }
                 }
-                Text(
-                    text = timeLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f).padding(start = 8.dp)
-                )
-                IconButton(
-                    onClick = { player.seekTo(player.positionMs - 10_000) },
-                    enabled = ready && player.durationMs > 0,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                if (error != null) {
+                    Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
-                ) {
-                    Icon(Icons.Filled.Replay10, contentDescription = "Назад на 10 секунд")
-                }
-                IconButton(
-                    onClick = {
-                        player.seekTo(
-                            (player.positionMs.toLong() + 10_000L)
-                                .coerceAtMost(player.durationMs.toLong()).toInt()
-                        )
-                    },
-                    enabled = ready && player.durationMs > 0,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                ) {
-                    Icon(Icons.Filled.Forward10, contentDescription = "Вперёд на 10 секунд")
-                }
-            }
-            if (error != null) {
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                )
-                TextButton(onClick = player::retry) {
-                    Text("Повторить попытку")
+                    TextButton(onClick = player::retry) {
+                        Text("Повторить попытку")
+                    }
                 }
             }
         }

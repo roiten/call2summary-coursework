@@ -30,7 +30,7 @@ object LlmEngine {
 
     /**
      * Контекст модели. Считается по объёму ОЗУ устройства один раз за сессию:
-     * на 4 ГБ телефоне 2048 токенов KV (~205 МБ) вместе с весами 1.71 ГБ
+     * на 6 ГБ телефоне 4096 токенов KV (~576 МБ) вместе с весами 2.37 ГБ
      * упираются в лимит, и система убивает процесс.
      */
     internal fun contextTokens(ctx: Context): Int = cachedContextTokens ?: run {
@@ -38,7 +38,7 @@ object LlmEngine {
             val am = ctx.getSystemService(android.app.ActivityManager::class.java)
             val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
             (info.totalMem / (1024 * 1024)).toInt()
-        }.getOrDefault(4_096)
+        }.getOrDefault(8_192)
         val tokens = app.gigastt.demo.domain.summarizer.LlmBudget.contextTokens(totalRamMb)
         cachedContextTokens = tokens
         android.util.Log.i("GigaStt", "RAM=${totalRamMb}МБ -> контекст LLM=$tokens токенов")
@@ -101,6 +101,7 @@ object LlmEngine {
                         maxTokens = maxTokens,
                         temperature = TEMPERATURE,
                         topP = TOP_P,
+                        repeatPenalty = REPEAT_PENALTY,
                         onToken = { piece -> stream.trySend(piece) }
                     )
                 }
@@ -145,14 +146,15 @@ object LlmEngine {
         }
         val file = LlmStore.modelFile(ctx, entry)
         if (!file.isFile) {
-            throw IllegalStateException("Веса Gemma не найдены — скачайте модель на экране «Загрузка моделей».")
+            throw IllegalStateException("Веса модели не найдены — скачайте модель на экране «Загрузка моделей».")
         }
         // Больше 6 потоков на arm64 упирается в память, а не в счёт.
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
+        android.util.Log.i("GigaStt", "llama.cpp CPU: ${LlamaBridge.cpuFeatures()}")
         val handle = LlamaBridge.load(file.absolutePath, contextTokens, threads)
         if (handle == 0L) {
             throw IllegalStateException(
-                "Не удалось загрузить модель Gemma (llama.cpp вернул ошибку). " +
+                "Не удалось загрузить модель Ruadapt Qwen3 4B (llama.cpp вернул ошибку). " +
                     "Подробности — в logcat под тегом LlamaJni."
             )
         }
@@ -174,4 +176,7 @@ object LlmEngine {
      */
     private const val TEMPERATURE = 0.2f
     private const val TOP_P = 0.9f
+
+    /** Рекомендация карточки модели: repetition_penalty 1.05. */
+    private const val REPEAT_PENALTY = 1.05f
 }

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 · Резюме — Call2Sum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .ic{width:24px;height:24px;fill:currentColor}.ic.xs{width:16px;height:16px}.ic.s{width:20px;height:20px}
+  .summary{font-size:14px;line-height:21px}
+  .summary b{font-weight:600}
+  .summary p{margin-bottom:8px}
+  .summary ul{margin:0 0 8px 18px}
+  .summary li{margin-bottom:3px}
+  .summary .src{color:var(--outline);font-size:12px;white-space:nowrap}
+  .step{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px;line-height:20px}
+  .step .ic{color:var(--outline)}
+  .step.done .ic{color:var(--primary)}
+  .step.now{font-weight:500}
+  .step.now .ic{color:var(--primary)}
+  .menu{position:absolute;right:8px;top:56px;width:200px;background:var(--surface-container);border-radius:4px;box-shadow:var(--elev2);padding:8px 0;z-index:15}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:none;font-family:inherit;font-size:16px;line-height:24px;padding:12px 16px;cursor:pointer;color:var(--on-surface)}
+  .menu button:hover{background:var(--surface-container-high)}
+  .menu button.danger{color:var(--error)}
+  .field{border-radius:4px 4px 0 0;border-bottom:1px solid var(--outline);padding:8px 0 6px}
+  .field label{display:block;font-size:12px;line-height:16px;color:var(--on-surface-variant);margin-bottom:2px}
+  .field input{border:0;background:none;font-family:inherit;font-size:16px;line-height:24px;color:var(--on-surface);width:100%;outline:none}
+  /* 3.1: шапка остаётся на месте при прокрутке */
+  .slot:first-child .hdr{position:sticky;top:0}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+  <symbol id="i-fav" viewBox="0 0 24 24"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></symbol>
+  <symbol id="i-r10" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></symbol>
+  <symbol id="i-f10" viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+  <symbol id="i-renew" viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3a8 8 0 0 0-8 8c0 1.6.5 3.1 1.3 4.3L6.7 15A6 6 0 0 1 12 6zm6.7 2.7L17.3 10A6 6 0 0 1 12 18v-3l-4 4 4 4v-3a8 8 0 0 0 8-8c0-1.6-.5-3.1-1.3-4.3z"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99zM21 9l-3.99-4v3H10v2h7.01v3z"/></symbol>
+  <symbol id="i-desc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></symbol>
+</svg>
+
+<div class="canvas">
+
+<!-- 3.1 -->
+<div class="slot">
+  <div class="cap"><b>3.1 Резюме и расшифровка</b><span>основной экран записи</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-fav"/></svg></button>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:8px;padding-bottom:150px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <h2 style="font-size:22px;line-height:28px;font-weight:500;flex:1">Саммари</h2>
+          <span class="chip tonal" style="height:28px">Сгенерировано</span>
+        </div>
+        <p class="hint" style="margin-bottom:10px">Резюме составлено ИИ и может содержать ошибки — проверяйте важные детали по расшифровке.</p>
+        <div class="summary">
+          <p><b>Кто звонил:</b> потенциальный арендатор по объявлению о сдаче квартиры.</p>
+          <p><b>О чём говорили:</b> стоимость аренды, залог, условия проживания, комплектация квартиры и просмотр.</p>
+          <p><b>Основные условия</b></p>
+          <ul>
+            <li>Аренда: 25 000 ₽ в месяц + коммунальные платежи.</li>
+            <li>Залог: 25 000 ₽, можно разделить на два платежа.</li>
+            <li>Срок аренды: желательно от 6 месяцев.</li>
+            <li>Комплектация: мебель, холодильник, стиральная машина, плита, микроволновка.</li>
+            <li>Интернет: проведён, оплачивается отдельно.</li>
+            <li>Животные: кошка или небольшая собака — по согласованию.</li>
+            <li>Арендатор: 24 года, программист, будет жить один, работает удалённо.</li>
+          </ul>
+          <p><b>Договорённости</b></p>
+          <ul>
+            <li>Просмотр: четверг, 12 ноября 2026, 18:30 («в четверг после шести вечера») <span class="src">· 2:14</span></li>
+            <li>Адрес: ул. Ленина, 42, кв. 15 <span class="src">· 2:14</span></li>
+            <li>Взять с собой: паспорт <span class="src">· 2:33</span></li>
+            <li>Если всё устроит — обсудить договор аренды и оплату <span class="src">· 2:33</span></li>
+          </ul>
+          <p><b>Важное</b></p>
+          <ul>
+            <li>Заселение — желательно с 1 декабря 2026 («с первого декабря») <span class="src">· 2:03</span></li>
+            <li>На просмотр нужен паспорт.</li>
+          </ul>
+          <p><b>Статус:</b> ожидается просмотр квартиры, договор аренды пока не заключён.</p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:4px;margin-top:20px;border-top:1px solid var(--outline-variant);padding-top:12px">
+          <h3 style="font-size:18px;line-height:26px;font-weight:500;flex:1">Расшифровка звонка</h3>
+          <button class="iconbtn plain"><svg class="ic"><use href="#i-drop"/></svg></button>
+        </div>
+        <div class="chip-row" style="margin:4px 0 8px"><span class="chip flat">Собеседник 1</span><span class="chip flat">Собеседник 2</span></div>
+
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">0:03</span></div><div class="what">Алло, здравствуйте. Звоню по поводу объявления об аренде квартиры. Ещё актуально?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">0:09</span></div><div class="what">Да, здравствуйте. Да, квартира свободна.</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">0:14</span></div><div class="what">Отлично. Хотелось бы узнать подробнее. Какая стоимость аренды?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">0:20</span></div><div class="what">25 тысяч рублей в месяц, плюс коммунальные платежи.</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">0:27</span></div><div class="what">А залог предусмотрен?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">0:31</span></div><div class="what">Да, залог в размере месячной оплаты. Можно разделить на два платежа, если необходимо.</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">0:42</span></div><div class="what">Понятно. А квартира сдаётся на длительный срок?</div></div>
+      </div>
+    </div>
+    <div class="player">
+      <div class="slider"><div class="track"><i style="width:10%"></i><b style="left:10%"></b></div></div>
+      <div class="pcontrols">
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <div class="t">0:42 / 7:00</div>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-r10"/></svg></button>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-f10"/></svg></button>
+      </div>
+      <div class="gesture"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.2 -->
+<div class="slot">
+  <div class="cap"><b>3.2 Переход к фрагменту</b><span>пункт резюме → реплика</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-fav"/></svg></button>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:150px">
+        <div class="chip tonal" style="margin-bottom:8px"><svg class="ic xs"><use href="#i-link"/></svg>Пункт «Просмотр» · 2:14</div>
+        <div class="turn fragment">
+          <div class="src"><svg class="ic xs"><use href="#i-link"/></svg>Фрагмент для пункта «Просмотр»</div>
+          <div class="who">Собеседник 2 <span class="tc">2:14</span></div>
+          <div class="what">Отлично. Тогда встречаемся в четверг, 12 ноября, в 18:30. Адрес: улица Ленина, 42, квартира 15.</div>
+        </div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:27</span></div><div class="what">Хорошо, записал. А документы какие-нибудь нужно подготовить?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">2:33</span></div><div class="what">Возьмите паспорт. Если всё устроит, обсудим договор и условия оплаты.</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:41</span></div><div class="what">Хорошо, спасибо. До встречи!</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">2:45</span></div><div class="what">До свидания!</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:52</span></div><div class="what">Это хорошо. Сколько вам лет и где работаете, если не секрет?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">3:01</span></div><div class="what">Мне 24 года, работаю программистом. Доход стабильный.</div></div>
+      </div>
+    </div>
+    <div class="player">
+      <div class="slider"><div class="track"><i style="width:32%"></i><b style="left:32%"></b></div></div>
+      <div class="pcontrols">
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <div class="t">2:14 / 7:00</div>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-r10"/></svg></button>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-f10"/></svg></button>
+      </div>
+      <div class="gesture"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.3 -->
+<div class="slot">
+  <div class="cap"><b>3.3 Фрагмент в контексте</b><span>подсветка внутри реплики</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-fav"/></svg></button>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:150px">
+        <h3 style="font-size:18px;line-height:26px;font-weight:500;margin-bottom:4px">Расшифровка звонка</h3>
+        <div class="chip-row" style="margin-bottom:8px"><span class="chip flat">Собеседник 1</span><span class="chip flat">Собеседник 2</span></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">1:58</span></div><div class="what">Хорошо. Когда планируете заселяться?</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">2:03</span></div><div class="what">Желательно <span class="hl">с первого декабря</span>. Можно ли посмотреть квартиру на этой неделе?</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:07</span></div><div class="what">Да, конечно. Например, в четверг после шести вечера.</div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">2:11</span></div><div class="what">В четверг в 18:30 подойдёт.</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:14</span></div><div class="what"><span class="hl">Тогда встречаемся в четверг, 12 ноября, в 18:30. Адрес: улица Ленина, 42, квартира 15.</span></div></div>
+        <div class="turn"><div class="who">Собеседник 2 <span class="tc">2:27</span></div><div class="what">Хорошо, записал. А документы какие-нибудь нужно подготовить?</div></div>
+        <div class="turn"><div class="who">Собеседник 1 <span class="tc">2:33</span></div><div class="what">Возьмите паспорт. Если всё устроит, обсудим договор и условия оплаты.</div></div>
+        <div class="hint" style="margin-top:12px;display:flex;gap:8px;align-items:center"><svg class="ic xs"><use href="#i-info"/></svg>Фрагмент можно переслать или скопировать текстом.</div>
+      </div>
+    </div>
+    <div class="player">
+      <div class="slider"><div class="track"><i style="width:32%"></i><b style="left:32%"></b></div></div>
+      <div class="pcontrols">
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <div class="t">2:14 / 7:00</div>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-r10"/></svg></button>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-f10"/></svg></button>
+      </div>
+      <div class="gesture"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.4 -->
+<div class="slot">
+  <div class="cap"><b>3.4 Генерация резюме</b><span>прогресс обработки</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">ИП Савичев Владимир Ильич</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">8 нояб. 2026, 14:47 · 53 минуты</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:190px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <h2 style="font-size:22px;line-height:28px;font-weight:500;flex:1">Саммари</h2>
+          <span class="chip tonal" style="height:28px">Создаётся…</span>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:baseline;gap:8px"><span class="card-title">Составляем резюме… 50%</span></div>
+          <div class="progress" style="height:4px;margin-top:12px"><i style="width:50%"></i></div>
+          <div class="step done" style="margin-top:8px"><svg class="ic s"><use href="#i-check"/></svg>Загрузка модели</div>
+          <div class="step now"><svg class="ic s"><use href="#i-renew"/></svg>Анализ разговора</div>
+          <div class="step"><svg class="ic s"><use href="#i-dot"/></svg>Даты и ссылки на фрагменты</div>
+        </div>
+        <p class="hint" style="margin-top:12px">Обычно 1–2 минуты, без интернета. Можно свернуть приложение — резюме сохранится.</p>
+        <div style="margin-top:20px">
+          <div class="sec" style="padding-left:0">Собеседники</div>
+          <div class="chip-row"><span class="chip"><svg class="ic xs"><use href="#i-edit"/></svg>Собеседник 1</span><span class="chip"><svg class="ic xs"><use href="#i-edit"/></svg>Собеседник 2</span></div>
+          <button class="btn outlined" style="margin-top:12px">Указать собеседников</button>
+        </div>
+      </div>
+    </div>
+    <div class="player">
+      <div class="slider"><div class="track"><i style="width:0%"></i><b style="left:0%"></b></div></div>
+      <div class="pcontrols">
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-play"/></svg></button>
+        <div class="t">0:00 / 53:12</div>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-r10"/></svg></button>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-f10"/></svg></button>
+      </div>
+      <div class="gesture"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.5 -->
+<div class="slot">
+  <div class="cap"><b>3.5 Меню записи</b><span>действия с резюме</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-fav"/></svg></button>
+            <button class="iconbtn" style="background:rgba(255,255,255,.28)"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:150px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <h2 style="font-size:22px;line-height:28px;font-weight:500;flex:1">Саммари</h2>
+          <span class="chip tonal" style="height:28px">Создано ИИ</span>
+        </div>
+        <p class="hint" style="margin-bottom:10px">Резюме составлено ИИ и может содержать ошибки — проверяйте важные детали по расшифровке.</p>
+        <div class="summary">
+          <p><b>Кто звонил:</b> потенциальный арендатор по объявлению о сдаче квартиры.</p>
+          <p><b>О чём говорили:</b> стоимость аренды, залог, условия проживания, комплектация квартиры и просмотр.</p>
+          <p><b>Договорённости</b></p>
+          <ul>
+            <li>Просмотр: четверг, 12 ноября 2026, 18:30 <span class="src">· 2:14</span></li>
+            <li>Адрес: ул. Ленина, 42, кв. 15 <span class="src">· 2:14</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="menu">
+      <button>Согласовать</button>
+      <button>Собеседники</button>
+      <button>Удалить саммари</button>
+      <button class="danger">Удалить всё</button>
+    </div>
+    <div class="player">
+      <div class="slider"><div class="track"><i style="width:10%"></i><b style="left:10%"></b></div></div>
+      <div class="pcontrols">
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <div class="t">0:42 / 7:00</div>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-r10"/></svg></button>
+        <button class="iconbtn plain"><svg class="ic"><use href="#i-f10"/></svg></button>
+      </div>
+      <div class="gesture"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.6 -->
+<div class="slot">
+  <div class="cap"><b>3.6 Собеседники</b><span>ручная правка имён</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:380px">
+        <div class="summary"><p><b>Кто звонил:</b> потенциальный арендатор по объявлению о сдаче квартиры.</p></div>
+      </div>
+    </div>
+    <div class="scrim" style="place-items:end stretch"></div>
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-head">Собеседники</div>
+      <div class="sheet-body">
+        <p class="hint" style="margin-bottom:4px">Собеседник 1 · 12 реплик · первая в 0:03</p>
+        <div class="field"><label>Имя</label><input value="Денис"></div>
+        <p class="hint" style="margin:14px 0 4px">Собеседник 2 · 12 реплик · первая в 0:09</p>
+        <div class="field"><label>Имя</label><input value="Вы"></div>
+        <button class="btn text" style="margin:10px 0 0 -12px"><svg class="ic xs"><use href="#i-swap"/></svg>Поменять собеседников местами</button>
+        <button class="btn filled block" style="margin:8px 0">Сохранить</button>
+        <div class="gesture" style="margin-bottom:2px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3.7 -->
+<div class="slot">
+  <div class="cap"><b>3.7 Удаление записи</b><span>диалог</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar">
+            <button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h1 class="sm">Квартирант Денис</h1>
+            <button class="iconbtn"><svg class="ic"><use href="#i-fav"/></svg></button>
+            <button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="subtitle">9 нояб. 2026, 8:47 · 7 минут</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:132px;padding-bottom:340px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <h2 style="font-size:22px;line-height:28px;font-weight:500;flex:1">Саммари</h2>
+        </div>
+        <div class="summary"><p><b>Кто звонил:</b> потенциальный арендатор по объявлению о сдаче квартиры.</p></div>
+      </div>
+    </div>
+    <div class="scrim">
+      <div class="dialog">
+        <div class="icon" style="color:var(--error)"><svg class="ic"><use href="#i-warn"/></svg></div>
+        <h2>Удалить запись?</h2>
+        <p>Расшифровка и резюме будут удалены с телефона. Это действие нельзя отменить.</p>
+        <label class="cb-row"><span class="cb off"></span><span class="txt">Удалить и аудиофайл из папки записей</span></label>
+        <div class="actions">
+          <button class="btn text">Отмена</button>
+          <button class="btn danger">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

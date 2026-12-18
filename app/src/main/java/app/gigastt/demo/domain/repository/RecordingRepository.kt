@@ -1,51 +1,33 @@
-package app.gigastt.demo.domain.repository
+﻿package app.gigastt.demo.domain.repository
 
 import app.gigastt.demo.domain.model.Recording
-import app.gigastt.demo.domain.model.RecordingDetails
 import app.gigastt.demo.domain.model.Summary
 import app.gigastt.demo.domain.model.TranscriptSegment
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Единственная точка доступа domain-слоя к записям звонков и их результатам.
- *
- * Реализация живёт в слое data (Room + SAF), domain видит только этот интерфейс —
- * поэтому здесь нет ни `Uri`, ни `Entity`, ни `Dao`.
- */
 interface RecordingRepository {
+    fun observeAll(): Flow<List<Recording>>
+    fun observeOne(id: Long): Flow<Recording?>
+    fun observeSegments(id: Long): Flow<List<TranscriptSegment>>
+    fun observeSummary(id: Long): Flow<Summary?>
 
-    /** Все зарегистрированные записи, новые сверху. */
-    fun observeRecordings(): Flow<List<Recording>>
-
-    /** Запись по SAF-uri; `null`, если файл ещё не регистрировали. */
-    suspend fun findByUri(fileUri: String): Recording?
-
-    /**
-     * Регистрирует новую запись либо обновляет название/дату/размер уже известной.
-     * Возвращает запись с заполненным `id`.
-     */
-    suspend fun upsertScanned(recording: Recording): Recording
-
-    /** Карточка записи: запись + расшифровка + резюме (реактивно). */
-    fun observeDetails(recordingId: Long): Flow<RecordingDetails>
-
-    suspend fun setFavourite(recordingId: Long, isFavourite: Boolean)
-
-    /** Удаляет запись вместе с расшифровкой, сегментами, спикерами и резюме. */
-    suspend fun delete(recordingId: Long)
-
-    suspend fun updateStatus(recordingId: Long, status: Recording.RecordingStatus)
+    suspend fun get(id: Long): Recording?
 
     /**
-     * Сохраняет расшифровку целиком: шапку, спикеров и сегменты.
-     * Вызывается после распознавания — тем же транзакционным путём.
+     * Сохраняет запись и возвращает её id. Если запись с таким `fileUri` уже есть,
+     * обновляются название, дата и длительность, а избранное и статус сохраняются.
      */
-    suspend fun saveTranscription(
-        recordingId: Long,
-        segments: List<TranscriptSegment>,
-        durationMs: Long,
-        speakerCodes: Map<Int, String>
-    )
+    suspend fun save(recording: Recording): Long
 
-    suspend fun saveSummary(recordingId: Long, summary: Summary)
+    suspend fun setFavourite(id: Long, value: Boolean)
+    suspend fun setStatus(id: Long, status: Recording.Status)
+    suspend fun hasSegments(id: Long): Boolean
+    suspend fun saveSegments(id: Long, segments: List<TranscriptSegment>)
+    suspend fun saveSummary(id: Long, text: String)
+    suspend fun delete(id: Long)
+
+    /** После убитого процесса записи остаются в PROCESSING — возвращаем их в NEW/DONE. */
+    suspend fun resetProcessing()
 }
+
+

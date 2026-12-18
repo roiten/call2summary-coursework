@@ -1,6 +1,7 @@
 {
-  "model_id": "gemma-2-2b-it-Q4_K_M",
-  "file": "gemma-2-2b-it-Q4_K_M.gguf",
-  "url": "https://huggingface.co/bartowski/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it-Q4_K_M.gguf",
-  "bytes": 1708582752
+  "model_id": "ruadapt-qwen3-4b-instruct-2507-q4_k_s",
+  "file": "RuadaptQwen3-4B-Instruct-2507-Q4_K_S.gguf",
+  "url": "https://huggingface.co/RefalMachine/RuadaptQwen3-4B-Instruct-GGUF/resolve/main/Q4_K_S.gguf",
+  "bytes": 2372536448,
+  "sha256": "213dca221ff961edad3eedac2bec17aeb0a1baf40838cc2fd0a065874fe8f7d9"
 }

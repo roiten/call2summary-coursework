@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Записи — Call2Sum Harmony</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="01bc4633d12f6a97===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'harmony-blue': '#0A59F7',
+        'harmony-canvas': '#F5F5F7',
+        'harmony-green': '#237A47',
+        'harmony-green-soft': '#E6F4EC',
+        'harmony-amber': '#B25E09',
+        'harmony-amber-soft': '#FEF3E6',
+        'light-primary': '#1A1A1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EAECEF',
+        'light-on-primary-container': '#1A1A1A',
+        'light-secondary': '#52555E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F2F4',
+        'light-on-secondary-container': '#1A1A1A',
+        'light-tertiary': '#942B00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE8',
+        'light-on-tertiary-container': '#5D1800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#141414',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#DCDFE4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F7F8',
+        'light-surface-container': '#F1F2F4',
+        'light-surface-container-high': '#E6E8EB',
+        'light-surface-container-highest': '#DCDFE4',
+        'light-on-surface': '#141414',
+        'light-surface-variant': '#E6E8EB',
+        'light-on-surface-variant': '#5C5F66',
+        'light-outline': '#70737B',
+        'light-outline-variant': '#E5E7EB',
+        'light-inverse-surface': '#1E1E1E',
+        'light-inverse-on-surface': '#F5F5F5',
+        'light-inverse-primary': '#D4D4D8',
+        'dark-primary': '#B5C4FF',
+        'dark-on-primary': '#00287D',
+        'dark-primary-container': '#0A59F7',
+        'dark-on-primary-container': '#E4E7FF',
+        'dark-secondary': '#B5C4FF',
+        'dark-on-secondary': '#112B70',
+        'dark-secondary-container': '#2C4287',
+        'dark-on-secondary-container': '#9DB2FF',
+        'dark-tertiary': '#FFB59E',
+        'dark-on-tertiary': '#5D1800',
+        'dark-tertiary-container': '#BE3900',
+        'dark-on-tertiary-container': '#FFE2DA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131C',
+        'dark-on-background': '#E1E1EE',
+        'dark-surface': '#11131C',
+        'dark-surface-dim': '#11131C',
+        'dark-surface-bright': '#373943',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B24',
+        'dark-surface-container': '#1D1F28',
+        'dark-surface-container-high': '#272A33',
+        'dark-surface-container-highest': '#32343E',
+        'dark-on-surface': '#E1E1EE',
+        'dark-surface-variant': '#434656',
+        'dark-on-surface-variant': '#C3C5D8',
+        'dark-outline': '#8D90A2',
+        'dark-outline-variant': '#434656',
+        'dark-inverse-surface': '#E1E1EE',
+        'dark-inverse-on-surface': '#2E303A',
+        'dark-inverse-primary': '#0050E3',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[412px] mx-auto bg-light-surface flex flex-col relative pb-20">
+
+    <!-- EMUI Phone-style Top Bar: clean white, regular-weight title, unboxed right icons -->
+    <header class="sticky top-0 z-20 bg-light-surface">
+      <div class="flex items-center justify-between px-5 pt-5 pb-3">
+        <h1 data-design-text-token="headline-lg" class="font-body text-headline-lg font-normal text-light-on-surface">Записи</h1>
+        <div class="flex items-center gap-1">
+          <button id="cal-toggle" type="button" aria-pressed="false" aria-label="Календарь" data-component-id="button-icon-toggle" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+          </button>
+          <button type="button" aria-label="Меню" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+              <circle cx="4.5" cy="4.5" r="1.6"></circle>
+              <circle cx="13.5" cy="4.5" r="1.6"></circle>
+              <circle cx="4.5" cy="13.5" r="1.6"></circle>
+              <circle cx="13.5" cy="13.5" r="1.6"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible 7-day Week Strip (hidden by default like EMUI Phone) -->
+      <div id="week-strip" hidden class="px-3 pb-3 pt-1 border-b border-light-outline-variant bg-light-surface">
+        <div class="grid grid-cols-7 gap-1 text-center">
+          <button type="button" data-day="11" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Пт</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">11</span>
+            <span class="w-1 h-1 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" data-day="12" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Сб</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">12</span>
+            <span class="w-1 h-1 rounded-full bg-light-on-surface-variant"></span>
+          </button>
+          <button type="button" data-day="13" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Вс</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">13</span>
+            <span class="w-1 h-1 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" data-day="14" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Пн</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">14</span>
+            <span class="w-1 h-1 rounded-full bg-light-on-surface-variant"></span>
+          </button>
+          <button type="button" data-day="15" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Вт</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">15</span>
+            <span class="w-1 h-1 rounded-full bg-light-on-surface-variant"></span>
+          </button>
+          <button type="button" data-day="16" class="day-btn flex flex-col items-center gap-1 py-1 rounded hover:bg-light-surface-container-low">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ср</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg text-light-on-surface tabular-nums">16</span>
+            <span class="w-1 h-1 rounded-full bg-light-on-surface-variant"></span>
+          </button>
+          <button type="button" data-day="17" class="day-btn flex flex-col items-center gap-1 py-1 rounded">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Чт</span>
+            <span data-design-text-token="label-lg" class="w-8 h-8 rounded flex items-center justify-center font-label text-label-lg bg-light-surface-container-highest text-light-on-surface tabular-nums">17</span>
+            <span class="w-1 h-1 rounded-full bg-light-on-surface-variant"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Continuous Pure-White EMUI Call Log List (inset hairline dividers, clean left gutter) -->
+    <main class="flex-1 bg-light-surface">
+      <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="flex flex-col">
+        <!-- Row 1: Summary Ready -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div class="flex items-center gap-1.5">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">Квартирант Денис</span>
+              <span class="material-symbols-outlined text-[14px] text-harmony-amber shrink-0" style="font-variation-settings: 'FILL' 1;">star</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">Резюме</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Аренда 25 000 ₽ + КУ, просмотр в чт 18:30</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">16:01</span>
+            <a href="../rezyume/Rezyume.html" aria-label="Открыть резюме" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </a>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 2: Transcribing 42% -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface tabular-nums truncate">+7 987 724-64-53</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0 tabular-nums">Расшифровка 42%</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">15:24</span>
+            <button type="button" aria-label="Подробнее" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </button>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 3: Error / Damaged file -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-error tabular-nums truncate">+7 905 111-20-30</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">ERR</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Файл повреждён</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">13:35</span>
+            <button type="button" aria-label="Подробнее об ошибке" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </button>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 4: Yesterday -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">Мастер Сергей</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">Резюме</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Замена смесителя в сб 10:00–12:00</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Вчера</span>
+            <a href="../rezyume/Rezyume.html" aria-label="Открыть резюме" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </a>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 5: Queued -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div class="flex items-center gap-1.5">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">ИП Савичев В. И.</span>
+              <span class="material-symbols-outlined text-[14px] text-harmony-amber shrink-0" style="font-variation-settings: 'FILL' 1;">star</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">В очереди на обработку</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Вчера</span>
+            <button type="button" aria-label="Подробнее" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </button>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 6: Transcript only -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">ИП Савичев В. И.</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">Транскрипт</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Поставка 40 коробок до пятницы</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">15.12</span>
+            <a href="../rezyume/Rezyume.html" aria-label="Открыть расшифровку" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </a>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 7: Outgoing / Conference -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">Конференц-звонок</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0">Резюме</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">3 задачи до конца недели</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">14.12</span>
+            <a href="../rezyume/Rezyume.html" aria-label="Открыть резюме" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </a>
+          </div>
+        </li>
+        <li aria-hidden="true" class="ml-4 h-px bg-light-outline-variant"></li>
+
+        <!-- Row 8: Mom -->
+        <li class="flex items-center px-4 py-3 hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <div class="flex-1 min-w-0 pr-3">
+            <div data-design-text-token="body-lg" class="font-body text-body-lg font-normal text-light-on-surface truncate">Мама (2)</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm leading-none shrink-0 tabular-nums">Резюмирование 78%</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">13.12</span>
+            <a href="../rezyume/Rezyume.html" aria-label="Открыть резюме" class="w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-[21px]">info</span>
+            </a>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <!-- Docked EMUI Bottom Tab Bar -->
+    <nav aria-label="Основная навигация" class="fixed bottom-0 left-0 right-0 max-w-[412px] mx-auto bg-light-surface-container-low px-2 py-2 flex items-center justify-around z-20">
+      <a href="Zapisi.html" aria-current="page" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 text-harmony-blue">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">call</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Записи</span>
+      </a>
+      <a href="#favorites" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">star</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Избранное</span>
+      </a>
+      <a href="../nastroyki/Nastroyki.html" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Настройки</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    const calBtn = document.getElementById('cal-toggle');
+    const weekStrip = document.getElementById('week-strip');
+    calBtn.addEventListener('click', () => {
+      const isHidden = weekStrip.hasAttribute('hidden');
+      if (isHidden) {
+        weekStrip.removeAttribute('hidden');
+        calBtn.setAttribute('aria-pressed', 'true');
+        calBtn.classList.add('text-harmony-blue');
+      } else {
+        weekStrip.setAttribute('hidden', '');
+        calBtn.setAttribute('aria-pressed', 'false');
+        calBtn.classList.remove('text-harmony-blue');
+      }
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call2Sum — редизайн всех экранов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;--outline:#79747E;--outline-variant:#CAC4D0;
+    --primary:#6750A4;--on-primary:#fff;--primary-container:#EADDFF;--secondary:#625B71;--secondary-container:#E8DEF8;
+    --surface-container-low:#F7F2FA;--surface-container:#F3EDF7;--surface-container-high:#ECE6F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1B1622;color:#EDE7F6;font-family:Inter,system-ui,sans-serif;padding:56px 40px 80px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto}
+  .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#B9A6E8;font-weight:600}
+  h1{font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.02em;margin:10px 0 12px}
+  .lead{font-size:17px;line-height:26px;color:#C9C0DA;max-width:760px}
+  .meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:#A99FBC}
+  .meta b{color:#EDE7F6;font-weight:600}
+  h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#A99FBC;margin:56px 0 18px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{display:block;text-decoration:none;color:inherit;background:#251E30;border:1px solid #362C44;border-radius:20px;padding:22px;transition:transform .18s,border-color .18s,background .18s}
+  .card:hover{transform:translateY(-2px);border-color:#6B58A0;background:#2A2236}
+  .card .num{font-size:12px;font-weight:700;color:#B9A6E8;letter-spacing:.1em}
+  .card h3{font-size:21px;line-height:28px;font-weight:600;margin:6px 0 8px}
+  .card p{font-size:14px;line-height:21px;color:#B5ABC8}
+  .card ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .card li{font-size:13px;line-height:18px;color:#9C92AF;display:flex;gap:8px}
+  .card li::before{content:"";width:5px;height:5px;border-radius:50%;background:#6750A4;margin-top:7px;flex:none}
+  .count{margin-top:16px;font-size:12px;color:#8B81A0}
+  .tokens{display:flex;flex-wrap:wrap;gap:10px}
+  .sw{width:132px;border-radius:12px;overflow:hidden;background:#251E30;border:1px solid #362C44}
+  .sw .c{height:56px}
+  .sw .n{padding:8px 10px;font-size:11px;line-height:15px;color:#B5ABC8}
+  .sw .n b{display:block;color:#EDE7F6;font-size:12px}
+  .note{margin-top:44px;padding:20px 22px;border-radius:16px;background:#251E30;border:1px solid #362C44;font-size:14px;line-height:22px;color:#C9C0DA}
+  .note b{color:#EDE7F6}
+  code{background:#332A42;padding:1px 6px;border-radius:6px;font-size:12.5px;color:#D6C8FF}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Call2Sum · Wireframe_call2sum_v4</div>
+  <h1>Редизайн всех экранов</h1>
+  <p class="lead">28 экранов из Figma, перерисованных в одном стиле: Material 3 light, Inter, градиентная шапка, списки по мотивам Telegram, плавающее меню из трёх разделов.</p>
+  <div class="meta">
+    <span><b>28</b> экранов</span>
+    <span><b>5</b> разделов</span>
+    <span>размер <b>412 × 900</b></span>
+    <span>шрифт <b>Inter</b></span>
+  </div>
+
+  <h2>Разделы</h2>
+  <div class="grid">
+    <a class="card" href="01-pervyy-zapusk.html">
+      <div class="num">01</div>
+      <h3>Первый запуск</h3>
+      <p>Онбординг: приветствие, ответственность, папка с записями, загрузка моделей.</p>
+      <ul>
+        <li>Приветствие</li><li>Ответственность за запись</li><li>Папка с записями</li>
+        <li>Папка выбрана</li><li>Разрешение на уведомления</li><li>Загрузка моделей</li><li>Ошибка загрузки</li>
+      </ul>
+      <div class="count">7 экранов</div>
+    </a>
+    <a class="card" href="02-zapisi.html">
+      <div class="num">02</div>
+      <h3>Записи</h3>
+      <p>Список звонков в стиле Telegram: аватар, превью резюме, статус на аватаре.</p>
+      <ul>
+        <li>Мои записи</li><li>Нет записей</li><li>Избранное</li>
+      </ul>
+      <div class="count">3 экрана</div>
+    </a>
+    <a class="card" href="03-rezyume.html">
+      <div class="num">03</div>
+      <h3>Резюме</h3>
+      <p>Карточка записи: саммари со ссылками на таймкоды, расшифровка, плеер.</p>
+      <ul>
+        <li>Резюме и расшифровка</li><li>Переход к фрагменту</li><li>Фрагмент в контексте</li>
+        <li>Генерация резюме</li><li>Меню записи</li>
+        <li>Собеседники</li><li>Удаление записи</li>
+      </ul>
+      <div class="count">7 экранов</div>
+    </a>
+    <a class="card" href="04-nastroyki.html">
+      <div class="num">04</div>
+      <h3>Настройки</h3>
+      <p>Папка, обработка, модели, данные и юридические разделы.</p>
+      <ul>
+        <li>Настройки</li><li>Папка с записями</li><li>Работа в фоне</li><li>Модели</li>
+        <li>О приложении</li><li>Лицензии</li><li>Лицензия Gemma</li>
+        <li>Политика конфиденциальности</li><li>Удалить все данные</li>
+      </ul>
+      <div class="count">9 экранов</div>
+    </a>
+    <a class="card" href="05-uvedomleniya.html">
+      <div class="num">05</div>
+      <h3>Уведомления</h3>
+      <p>Шторка Android: прогресс обработки, готовое резюме, ошибки.</p>
+      <ul><li>Обработка</li><li>Загрузка моделей</li></ul>
+      <div class="count">2 экрана</div>
+    </a>
+  </div>
+
+  <h2>Токены</h2>
+  <div class="tokens">
+    <div class="sw"><div class="c" style="background:#FEF7FF"></div><div class="n"><b>surface</b>#FEF7FF</div></div>
+    <div class="sw"><div class="c" style="background:#6750A4"></div><div class="n"><b>primary</b>#6750A4</div></div>
+    <div class="sw"><div class="c" style="background:#EADDFF"></div><div class="n"><b>primary-container</b>#EADDFF</div></div>
+    <div class="sw"><div class="c" style="background:#E8DEF8"></div><div class="n"><b>secondary-container</b>#E8DEF8</div></div>
+    <div class="sw"><div class="c" style="background:#F3EDF7"></div><div class="n"><b>surface-container</b>#F3EDF7</div></div>
+    <div class="sw"><div class="c" style="background:#ECE6F0"></div><div class="n"><b>container-high</b>#ECE6F0</div></div>
+    <div class="sw"><div class="c" style="background:#49454F"></div><div class="n"><b>on-surface-variant</b>#49454F</div></div>
+    <div class="sw"><div class="c" style="background:#B3261E"></div><div class="n"><b>error</b>#B3261E</div></div>
+  </div>
+
+  <div class="note">
+    <b>Как это устроено.</b> Каждый раздел — отдельный HTML-файл с экранами 412×900 в ряд, как на канвасе Figma.
+    Общие стили вынесены в <code>style.css</code>: токены M3, шапка, календарь, строки списка, настройки, кнопки, диалоги, нижние листы, плеер и уведомления.
+    Правки в одном месте подхватываются всеми экранами.
+    Первый, уже одобренный вариант списка остался в <code>records_redesign.html</code>.
+  </div>
+</div>
+</body>
+</html>

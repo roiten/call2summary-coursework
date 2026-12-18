@@ -41,6 +41,9 @@ internal object LlamaBridge {
         return nativeLoad(modelPath, contextTokens, threads)
     }
 
+    /** Фичи CPU, с которыми собран ggml: проверка, что dotprod включён. */
+    fun cpuFeatures(): String = if (load()) nativeCpuFeatures() else "native unavailable"
+
     fun free(handle: Long) {
         if (handle != 0L) nativeFree(handle)
     }
@@ -57,6 +60,7 @@ internal object LlamaBridge {
         maxTokens: Int,
         temperature: Float,
         topP: Float,
+        repeatPenalty: Float = 1.05f,
         onToken: (String) -> Unit
     ): Int = nativeGenerate(
         handle,
@@ -64,6 +68,7 @@ internal object LlamaBridge {
         maxTokens,
         temperature,
         topP,
+        repeatPenalty,
         object : LlamaCallback {
             override fun onToken(piece: String) = onToken(piece)
         }
@@ -78,6 +83,8 @@ internal object LlamaBridge {
         maxTokens: Int,
         temperature: Float,
         topP: Float,
+        repeatPenalty: Float,
         callback: LlamaCallback
     ): Int
+    private external fun nativeCpuFeatures(): String
 }

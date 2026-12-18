@@ -1,3 +1,5 @@
+﻿> **Внимание:** в коде оставлены три таблицы - `recordings`, `segments`, `summaries` (см. `class-diagram-mvp.md`). Спикер хранится числом в `segments.speaker`. Ниже - прежняя расширенная схема.
+
 ```mermaid
 
 erDiagram

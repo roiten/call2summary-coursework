@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "llama.h"
+#include "ggml-cpu.h"
 
 #define LOG_TAG "LlamaJni"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -152,6 +153,17 @@ Java_app_gigastt_demo_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath
     return reinterpret_cast<jlong>(session);
 }
 
+/** Фичи CPU, зашитые в сборку ggml: dotprod/i8mm включают быстрые Q4_K-ядра. */
+JNIEXPORT jstring JNICALL
+Java_app_gigastt_demo_LlamaBridge_nativeCpuFeatures(JNIEnv *env, jobject) {
+    char buf[160];
+    snprintf(buf, sizeof(buf), "neon=%d dotprod=%d i8mm=%d fp16va=%d",
+             ggml_cpu_has_neon(), ggml_cpu_has_dotprod(), ggml_cpu_has_matmul_int8(),
+             ggml_cpu_has_fp16_va());
+    LOGI("cpu features: %s", buf);
+    return env->NewStringUTF(buf);
+}
+
 JNIEXPORT void JNICALL
 Java_app_gigastt_demo_LlamaBridge_nativeFree(JNIEnv *, jobject, jlong handle) {
     auto *session = reinterpret_cast<Session *>(handle);
@@ -172,7 +184,7 @@ Java_app_gigastt_demo_LlamaBridge_nativeCancel(JNIEnv *, jobject, jlong handle) 
 JNIEXPORT jint JNICALL
 Java_app_gigastt_demo_LlamaBridge_nativeGenerate(JNIEnv *env, jobject, jlong handle,
                                                  jstring jprompt, jint max_tokens,
-                                                 jfloat temperature, jfloat top_p,
+                                                 jfloat temperature, jfloat top_p, jfloat repeat_penalty,
                                                  jobject callback) {
     auto *session = reinterpret_cast<Session *>(handle);
     if (session == nullptr || session->ctx == nullptr) return -1;
@@ -227,6 +239,8 @@ Java_app_gigastt_demo_LlamaBridge_nativeGenerate(JNIEnv *env, jobject, jlong han
     llama_sampler_chain_params sparams = llama_sampler_chain_default_params();
     sparams.no_perf = true;
     llama_sampler *smpl = llama_sampler_chain_init(sparams);
+    llama_sampler_chain_add(smpl, llama_sampler_init_penalties(
+        llama_vocab_n_tokens(session->vocab), 64, repeat_penalty, 0.0f, 0.0f));
     llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
     llama_sampler_chain_add(smpl, llama_sampler_init_top_p(top_p, 1));
     llama_sampler_chain_add(smpl, llama_sampler_init_temp(temperature));

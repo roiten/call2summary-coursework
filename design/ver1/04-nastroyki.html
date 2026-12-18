@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 · Настройки — Call2Sum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .ic{width:24px;height:24px;fill:currentColor}.ic.s{width:20px;height:20px}.ic.xs{width:16px;height:16px}
+  .legal{font-size:14px;line-height:21px;color:var(--on-surface)}
+  .legal h4{font-size:16px;line-height:24px;font-weight:600;margin:18px 0 4px}
+  .legal p{margin-bottom:8px;color:var(--on-surface-variant)}
+  .legal.mono p{font-size:13px;line-height:20px}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></symbol>
+  <symbol id="i-renew" viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3a8 8 0 0 0-8 8c0 1.6.5 3.1 1.3 4.3L6.7 15A6 6 0 0 1 12 6zm6.7 2.7L17.3 10A6 6 0 0 1 12 18v-3l-4 4 4 4v-3a8 8 0 0 0 8-8c0-1.6-.5-3.1-1.3-4.3z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></symbol>
+  <symbol id="i-batt" viewBox="0 0 24 24"><path d="M15.7 4H14V2h-4v2H8.3C7.6 4 7 4.6 7 5.3V21a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V5.3c0-.7-.6-1.3-1.3-1.3zM13 9v3h2l-4 5v-3H9z"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 24 24"><path d="M15 9H9v6h6zM20 4h-2V2h-2v2H8V2H6v2H4v2h2v12H4v2h2v2h2v-2h8v2h2v-2h2v-2h-2V6h2zM6 6h12v12H6z"/></symbol>
+  <symbol id="i-storage" viewBox="0 0 24 24"><path d="M2 20h20v-4H2zm2-3h2v2H4zM2 4v4h20V4zm4 3H4V5h2zM2 14h20v-4H2zm2-3h2v2H4z"/></symbol>
+  <symbol id="i-desc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></symbol>
+  <symbol id="i-policy" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5zm-1 16-4-4 1.4-1.4L11 14.2l4.6-4.6L17 11z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.3 6.7 8 8l4 4-4 4 1.3 1.3L15.6 12z"/></symbol>
+  <symbol id="i-fav" viewBox="0 0 24 24"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7 7 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88L2.82 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+  <symbol id="i-cb" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></symbol>
+</svg>
+
+<div class="canvas">
+
+<!-- 4.1 -->
+<div class="slot">
+  <div class="cap"><b>4.1 Настройки</b><span>главный экран настроек</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><h1>Настройки</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px;padding-bottom:120px">
+        <div class="sec" style="padding-left:0">Записи</div>
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-folder"/></svg></div><div class="li-main"><div class="li-title">Папка с записями</div><div class="li-sub">Recordings/Call · 128 файлов</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-renew"/></svg></div><div class="li-main"><div class="li-title">Авторасшифровка</div></div><div class="li-trail"><span class="switch on"></span></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-mic"/></svg></div><div class="li-main"><div class="li-title">Новые записи — сразу после звонка</div></div><div class="li-trail"><span class="switch on"></span></div></div>
+        </div>
+
+        <div class="sec" style="padding-left:0">Обработка</div>
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-batt"/></svg></div><div class="li-main"><div class="li-title">Работа в фоне</div><div class="li-sub">Оптимизация батареи включена</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-mem"/></svg></div><div class="li-main"><div class="li-title">Модели</div><div class="li-sub">Загружены · 3,07 ГБ</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-storage"/></svg></div><div class="li-main"><div class="li-title">Расшифровки и резюме</div><div class="li-sub">210 МБ на телефоне</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+        </div>
+
+        <div class="sec" style="padding-left:0">Данные</div>
+        <div class="group">
+          <div class="li danger"><div class="li-ic"><svg class="ic"><use href="#i-warn"/></svg></div><div class="li-main"><div class="li-title">Удалить все расшифровки и резюме</div></div></div>
+        </div>
+
+        <div class="sec" style="padding-left:0">Приложение</div>
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-info"/></svg></div><div class="li-main"><div class="li-title">О приложении</div><div class="li-sub">Версия 1.0.0</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-desc"/></svg></div><div class="li-main"><div class="li-title">Лицензии</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-policy"/></svg></div><div class="li-main"><div class="li-title">Политика конфиденциальности</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button><svg class="ic"><use href="#i-mic"/></svg>Записи</button>
+      <button><svg class="ic"><use href="#i-fav"/></svg>Избранное</button>
+      <button class="on"><svg class="ic"><use href="#i-settings"/></svg>Настройки</button>
+    </nav>
+  </div>
+</div>
+
+<!-- 4.2 -->
+<div class="slot">
+  <div class="cap"><b>4.2 Папка с записями</b><span>выбор папки</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Папка с записями</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px">
+        <div class="card" style="display:flex;gap:12px;align-items:center">
+          <svg class="ic" style="color:var(--primary)"><use href="#i-folder"/></svg>
+          <div style="flex:1"><div class="card-title">Recordings/Call</div><div class="card-sub">Внутренняя память · 128 записей</div></div>
+          <svg class="ic" style="color:var(--primary)"><use href="#i-check"/></svg>
+        </div>
+        <p class="hint" style="margin:10px 2px 0">m4a, mp3 · новые проверяются каждые 15 минут</p>
+        <button class="btn outlined block sm" style="margin-top:20px">Выбрать другую папку</button>
+        <div class="hint-card" style="margin-top:16px"><svg class="ic"><use href="#i-policy"/></svg><p class="hint">Приложение видит только эту папку. Уже обработанные записи повторно не расшифровываются.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.3 -->
+<div class="slot">
+  <div class="cap"><b>4.3 Работа в фоне</b><span>оптимизация батареи</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Работа в фоне</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px">
+        <p class="legal" style="margin-bottom:12px">Android может останавливать долгую обработку, чтобы экономить заряд. Чтобы записи расшифровывались без пауз, отключите для Call2Summary оптимизацию батареи.</p>
+        <div class="hint-card"><svg class="ic"><use href="#i-batt"/></svg><p class="hint">Сейчас оптимизация включена. Если обработка прервётся, прогресс сохранится и она продолжится при следующем запуске.</p></div>
+        <button class="btn filled block" style="margin-top:20px">Отключить оптимизацию</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.4 -->
+<div class="slot">
+  <div class="cap"><b>4.4 Модели</b><span>состояние загрузки</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Модели</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px">
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-mic"/></svg></div><div class="li-main"><div class="li-title">GigaAM v3</div><div class="li-sub">Распознавание речи · 449 МБ</div></div><div class="li-trail" style="color:var(--primary)"><svg class="ic"><use href="#i-check"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-renew"/></svg></div><div class="li-main"><div class="li-title">Gemma 4 E2B</div><div class="li-sub">Составление резюме · 2,58 ГБ</div></div><div class="li-trail" style="color:var(--primary)"><svg class="ic"><use href="#i-check"/></svg></div></div>
+        </div>
+        <p class="hint" style="margin:14px 2px 0">Модели загружены один раз из GitHub Releases и работают без интернета. Всего 3,07 ГБ.</p>
+        <button class="btn outlined block sm" style="margin-top:20px">Загрузить заново</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.5 -->
+<div class="slot">
+  <div class="cap"><b>4.5 О приложении</b><span>версия и ссылки</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">О приложении</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px">
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
+          <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#6750A4,#9A82DB);display:grid;place-items:center;color:#fff"><svg width="30" height="30" fill="currentColor"><use href="#i-mic"/></svg></div>
+          <div><div style="font-size:22px;line-height:28px;font-weight:600">Call2Summary</div><div class="hint">Версия 1.0.0 (MVP)</div></div>
+        </div>
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-check"/></svg></div><div class="li-main"><div class="li-title">Работает без интернета</div><div class="li-sub">0 сетевых запросов при обработке записей</div></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-policy"/></svg></div><div class="li-main"><div class="li-title">Политика конфиденциальности</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-desc"/></svg></div><div class="li-main"><div class="li-title">Лицензии и авторство моделей</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+        </div>
+        <p class="hint" style="margin-top:16px">Резюме не заменяет договор и не служит доказательством. Приложение поставляется «как есть»; запись звонков выполняет системное приложение «Телефон».</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.6 -->
+<div class="slot">
+  <div class="cap"><b>4.6 Лицензии</b><span>третьи стороны</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Лицензии</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px">
+        <div class="group">
+          <div class="li"><div class="li-main"><div class="li-title">GigaAM v3</div><div class="li-sub">Распознавание речи · MIT License</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">gigastt</div><div class="li-sub">Запуск GigaAM через ONNX Runtime · MIT License</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">Gemma 4 E2B</div><div class="li-sub">Составление резюме · Apache License 2.0</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">llama.cpp</div><div class="li-sub">Запуск LLM на устройстве · MIT License 2.0</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">sherpa-onnx</div><div class="li-sub">Разделение по собеседникам · Apache License 2.0</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">ONNX Runtime</div><div class="li-sub">MIT License</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">Material Symbols</div><div class="li-sub">Иконки · Apache License 2.0</div></div></div>
+          <div class="li"><div class="li-main"><div class="li-title">Inter</div><div class="li-sub">Шрифт · SIL Open Font License 1.1</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.7 -->
+<div class="slot">
+  <div class="cap"><b>4.7 Лицензия — Gemma 4 E2B</b><span>полный текст</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Gemma 4 E2B</h1></div>
+        </div>
+      </div>
+      <div class="body legal mono" style="padding-top:112px">
+        <p style="font-weight:600;color:var(--on-surface)">Apache License 2.0 · © Google LLC</p>
+        <h4>Apache License</h4>
+        <p>Version 2.0, January 2004<br>http://www.apache.org/licenses/</p>
+        <p style="font-weight:600;color:var(--on-surface)">TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION</p>
+        <h4>1. Definitions.</h4>
+        <p>«License» shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.</p>
+        <p>«Licensor» shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.</p>
+        <p>«Legal Entity» shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity.</p>
+        <p>«You» (or «Your») shall mean an individual or Legal Entity exercising permissions granted by this License.</p>
+        <h4>2. Grant of Copyright License.</h4>
+        <p>Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.</p>
+        <h4>3. Grant of Patent License.</h4>
+        <p>Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.8 -->
+<div class="slot">
+  <div class="cap"><b>4.8 Политика конфиденциальности</b><span>разделы</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero tint">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><button class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></button><h1 class="sm">Конфиденциальность</h1></div>
+        </div>
+      </div>
+      <div class="body legal" style="padding-top:112px">
+        <h4>Какие данные обрабатываются</h4>
+        <p>Аудиофайлы записей звонков из папки, которую вы выбрали, а также созданные из них расшифровки и резюме.</p>
+        <h4>Где они хранятся</h4>
+        <p>Только на вашем телефоне, в закрытой папке приложения, недоступной другим приложениям. Данные не шифруются и хранятся до удаления.</p>
+        <h4>Передача в интернет</h4>
+        <p>Записи, расшифровки и резюме не передаются ни разработчику, ни третьим лицам. Интернет используется только для разовой загрузки моделей; при обработке записей приложение не выполняет сетевых запросов.</p>
+        <h4>Разрешения</h4>
+        <p>Доступ к выбранной папке, уведомления о прогрессе, работа в фоне и доступ в интернет — только для загрузки моделей.</p>
+        <h4>Удаление</h4>
+        <p>Вы можете удалить любую запись вместе с расшифровкой и резюме или все данные сразу в настройках.</p>
+        <h4>Законность записи</h4>
+        <p>Законы о записи разговоров различаются. Ответственность за законность записи лежит на пользователе.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4.9 -->
+<div class="slot">
+  <div class="cap"><b>4.9 Удалить все данные</b><span>подтверждение</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="hdr">
+        <div class="hero">
+          <div class="status"><span>9:30</span><div class="right"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#fff" stroke-width="1.5"><rect x="1" y="1" width="17" height="10" rx="2.5"/><rect x="3" y="3" width="11" height="6" rx="1" fill="#fff" stroke="none"/></svg></div></div>
+          <div class="titlebar"><h1>Настройки</h1></div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:112px;padding-bottom:120px">
+        <div class="sec" style="padding-left:0">Записи</div>
+        <div class="group">
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-folder"/></svg></div><div class="li-main"><div class="li-title">Папка с записями</div><div class="li-sub">Recordings/Call · 128 файлов</div></div><div class="li-trail"><svg class="ic"><use href="#i-chev"/></svg></div></div>
+          <div class="li"><div class="li-ic"><svg class="ic"><use href="#i-renew"/></svg></div><div class="li-main"><div class="li-title">Авторасшифровка</div></div><div class="li-trail"><span class="switch on"></span></div></div>
+        </div>
+        <div class="sec" style="padding-left:0">Данные</div>
+        <div class="group">
+          <div class="li danger"><div class="li-ic"><svg class="ic"><use href="#i-warn"/></svg></div><div class="li-main"><div class="li-title">Удалить все расшифровки и резюме</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="scrim">
+      <div class="dialog">
+        <div class="icon" style="color:var(--error)"><svg class="ic"><use href="#i-warn"/></svg></div>
+        <h2>Удалить все расшифровки и резюме?</h2>
+        <p>Будут удалены данные 128 записей (210 МБ). Аудиофайлы в папке записей и модели останутся.</p>
+        <div class="actions">
+          <button class="btn text">Отмена</button>
+          <button class="btn danger">Удалить</button>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button><svg class="ic"><use href="#i-mic"/></svg>Записи</button>
+      <button><svg class="ic"><use href="#i-fav"/></svg>Избранное</button>
+      <button class="on"><svg class="ic"><use href="#i-settings"/></svg>Настройки</button>
+    </nav>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

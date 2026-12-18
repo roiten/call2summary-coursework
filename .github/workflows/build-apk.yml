@@ -1,6 +1,5 @@
-# Cloud build (no local Rust/NDK needed): push this project to a GitHub repo,
-# run "Actions -> Build debug APK -> Run workflow", download the artifact.
-# NOT verified by the author of this project.
+# Сборка debug-APK в облаке: push в GitHub -> Actions -> Build debug APK -> Run workflow.
+# Нативные .so в репозиторий не коммитятся — здесь они собираются из исходников.
 name: Build debug APK
 on: workflow_dispatch
 jobs:
@@ -13,13 +12,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: aarch64-linux-android }
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends protobuf-compiler
+        with:
+          targets: aarch64-linux-android
+      - name: Системные зависимости
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends protobuf-compiler cmake ninja-build
       - run: cargo install --locked --version 4.1.2 cargo-ndk
-      - name: Native libs + Kotlin bindings
+      # llama.cpp: libllama.so, libggml*.so, libc++_shared.so + заголовки в app/src/main/cpp
+      - name: llama.cpp для Android
+        run: |
+          export ANDROID_NDK="$ANDROID_NDK_LATEST_HOME"
+          bash ./build_llama_android.sh
+      # gigastt: libgigastt_uniffi.so, libonnxruntime.so + Kotlin-биндинги uniffi
+      - name: gigastt ASR + UniFFI-биндинги
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          ./build_native.sh
+          bash ./build_native.sh
       - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:

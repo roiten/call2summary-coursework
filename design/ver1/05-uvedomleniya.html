@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5 · Уведомления — Call2Sum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .notif .bar{height:4px;border-radius:2px;background:var(--secondary-container);overflow:hidden;margin-top:6px}
+  .notif .bar i{display:block;height:100%;background:var(--primary)}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+<!-- 5.1 -->
+<div class="slot">
+  <div class="cap"><b>5.1 Уведомления — обработка</b><span>шторка Android</span></div>
+  <div class="screen">
+    <div class="wall"></div>
+    <div class="wall-top"><div class="t">9:30</div><div class="d">среда, 17 декабря</div></div>
+    <div class="stack" style="top:180px">
+      <div class="notif">
+        <div class="nh"><span class="app">C</span><span>Call2Summary · сейчас</span><span class="when"></span></div>
+        <div class="nt">Расшифровка 1 из 2 · 42%</div>
+        <div class="nb">+7 (912) 542-12-43 · 12 минут</div>
+        <div class="bar"><i style="width:42%"></i></div>
+        <div class="na"><button class="btn tonal">Приостановить</button></div>
+      </div>
+      <div class="notif">
+        <div class="nh"><span class="app">C</span><span>Call2Summary</span><span class="when">5 мин</span></div>
+        <div class="nt">Резюме готово</div>
+        <div class="nb">Квартирант Денис — просмотр квартиры в четверг</div>
+      </div>
+      <div class="notif">
+        <div class="nh"><span class="app">C</span><span>Call2Summary</span><span class="when">1 ч</span></div>
+        <div class="nt">Обработка прервана системой</div>
+        <div class="nb">Прогресс сохранён. Отключите оптимизацию батареи, чтобы записи расшифровывались без пауз.</div>
+        <div class="na"><button class="btn outlined">Отключить оптимизацию</button></div>
+      </div>
+    </div>
+    <div class="gesture" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#fff;opacity:.6"></div>
+  </div>
+</div>
+
+<!-- 5.2 -->
+<div class="slot">
+  <div class="cap"><b>5.2 Уведомления — загрузка моделей</b><span>шторка Android</span></div>
+  <div class="screen">
+    <div class="wall"></div>
+    <div class="wall-top"><div class="t">9:30</div><div class="d">среда, 17 декабря</div></div>
+    <div class="stack" style="top:180px">
+      <div class="notif">
+        <div class="nh"><span class="app">C</span><span>Call2Summary · сейчас</span><span class="when"></span></div>
+        <div class="nt">Загрузка моделей · 1,5 из 3,1 ГБ</div>
+        <div class="nb">Осталось около 4 минут</div>
+        <div class="bar"><i style="width:48%"></i></div>
+        <div class="na"><button class="btn tonal">Пауза</button></div>
+      </div>
+      <div class="notif">
+        <div class="nh"><span class="app">C</span><span>Call2Summary</span><span class="when">2 мин</span></div>
+        <div class="nt">Загрузка остановлена</div>
+        <div class="nb">Нет соединения. Продолжим с места остановки.</div>
+        <div class="na"><button class="btn outlined">Повторить</button></div>
+      </div>
+    </div>
+    <div class="gesture" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#fff;opacity:.6"></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

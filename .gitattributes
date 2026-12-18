@@ -1,0 +1,5 @@
+# Скрипты должны оставаться с LF и на Windows: иначе bash в WSL/Git Bash
+# падает на CRLF, а gradlew — на shebang.
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf

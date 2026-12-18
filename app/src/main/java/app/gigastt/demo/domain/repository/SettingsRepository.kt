@@ -1,19 +1,14 @@
 package app.gigastt.demo.domain.repository
 
-import app.gigastt.demo.domain.model.Settings
-import kotlinx.coroutines.flow.Flow
+import app.gigastt.demo.domain.model.AppSettings
 
-/** Настройки приложения: папка с записями, флаги автообработки, согласие. */
 interface SettingsRepository {
-    fun observeSettings(): Flow<Settings>
-
-    suspend fun current(): Settings
-
-    suspend fun setAudioDirUri(uri: String?)
-
-    suspend fun setConsentAccepted(accepted: Boolean)
-
-    suspend fun setAutoTranscribeEnabled(enabled: Boolean)
-
-    suspend fun setAutoSummaryEnabled(enabled: Boolean)
+    fun get(): AppSettings
+    fun setFolder(uri: String?)
+    fun setAutoTranscribe(value: Boolean)
+    fun setAutoSummary(value: Boolean)
+    fun setConsent(value: Boolean)
+    /** Момент (ms с epoch), когда авторасшифровка была включена в последний раз.
+     *  Файлы с датой регистрации раньше этого момента не обрабатываются фоновым воркером. */
+    fun autoTranscribeEnabledAt(): Long
 }
