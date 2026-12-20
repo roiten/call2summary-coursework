@@ -6,7 +6,10 @@ cmake_minimum_required(VERSION 3.22)
 project(llamajni CXX)
 
 set(LLAMA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/llama.cpp)
-set(JNI_LIBS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/arm64-v8a)
+if(NOT DEFINED ANDROID_ABI)
+    set(ANDROID_ABI arm64-v8a)
+endif()
+set(JNI_LIBS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI})
 
 add_library(llamajni SHARED llama_jni.cpp)
 

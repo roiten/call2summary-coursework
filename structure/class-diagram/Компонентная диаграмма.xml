@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="e9rGmtytmjyZtxZdHh9w">
+    <mxGraphModel dx="3293" dy="2280" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="583" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;C4Component\ntitle Компонентная диаграмма приложения Call2Summary (уровень 3)\n\nPerson(user, \&quot;Пользователь\&quot;, \&quot;Владелец записей\&quot;)\n\nSystem_Boundary(phone, \&quot;Смартфон с Android\&quot;) {\n\n  Container_Boundary(app, \&quot;Приложение Call2Summary [Kotlin, Jetpack Compose]\&quot;) {\n    Component(mainActivity, \&quot;MainActivity\&quot;, \&quot;Activity\&quot;, \&quot;Точка входа интерфейса, запрос папки и уведомлений\&quot;)\n    Component(screens, \&quot;Экраны Compose\&quot;, \&quot;Jetpack Compose, Material 3\&quot;, \&quot;Онбординг, список с календарём-лентой, избранное, настройки, карточка записи\&quot;)\n    Component(mainVm, \&quot;MainViewModel\&quot;, \&quot;ViewModel\&quot;, \&quot;Список записей, онбординг, настройки, избранное, удаление\&quot;)\n    Component(detailVm, \&quot;DetailViewModel\&quot;, \&quot;ViewModel\&quot;, \&quot;Карточка записи: расшифровка, резюме, отмена\&quot;)\n    Component(core, \&quot;App + AppViewModelFactory\&quot;, \&quot;Application, ручной DI\&quot;, \&quot;Создаёт зависимости один раз и раздаёт их экранам и фоновому воркеру\&quot;)\n    Component(processor, \&quot;RecordingProcessor\&quot;, \&quot;Домен\&quot;, \&quot;Сценарий «расшифровать и, если включено, составить резюме»; ведёт статусы записи\&quot;)\n    Component(repoIface, \&quot;RecordingRepository\&quot;, \&quot;Интерфейс домена\&quot;, \&quot;\&quot;)\n    Component(settingsIface, \&quot;SettingsRepository\&quot;, \&quot;Интерфейс домена\&quot;, \&quot;\&quot;)\n    Component(asrIface, \&quot;SpeechRecognizer\&quot;, \&quot;Интерфейс домена\&quot;, \&quot;\&quot;)\n    Component(sumIface, \&quot;Summarizer\&quot;, \&quot;Интерфейс домена\&quot;, \&quot;\&quot;)\n    Component(repoImpl, \&quot;RecordingRepositoryImpl\&quot;, \&quot;Слой данных\&quot;, \&quot;Маппинг сущностей Room в модели домена\&quot;)\n    Component(settingsImpl, \&quot;SettingsRepositoryImpl\&quot;, \&quot;Слой данных\&quot;, \&quot;Чтение и запись SharedPreferences\&quot;)\n    Component(scanner, \&quot;AudioFileScanner + FolderSync\&quot;, \&quot;Слой данных, SAF\&quot;, \&quot;Регистрация нового файла по событию FileObserver\&quot;)\n    Component(observer, \&quot;FileObserver + RecordingQueue\&quot;, \&quot;Слой данных, Android FileObserver\&quot;, \&quot;Получает событие появления нового файла и добавляет его в очередь на транскрибацию\&quot;)\n    Component(summarizer, \&quot;LlmSummarizer + SummaryPrompts\&quot;, \&quot;Слой данных\&quot;, \&quot;Сборка промпта ChatML и вызов движка\&quot;)\n    Component(downloader, \&quot;ModelDownloader + ModelStore + LlmStore\&quot;, \&quot;Слой данных\&quot;, \&quot;Параллельная загрузка весов с докачкой\&quot;)\n  }\n\n  Container_Boundary(db, \&quot;Room / SQLite [База данных приложения]\&quot;) {\n    Component(database, \&quot;AppDatabase + RecordingDao\&quot;, \&quot;Room\&quot;, \&quot;Три таблицы, каскадное удаление\&quot;)\n  }\n\n  Container_Boundary(prefs, \&quot;Настройки приложения [SharedPreferences]\&quot;) {\n    Component(settingsStore, \&quot;Хранилище настроек\&quot;, \&quot;SharedPreferences\&quot;, \&quot;Папка, авторасшифровка, авторезюме, согласие\&quot;)\n  }\n\n  Container_Boundary(folder, \&quot;Папка с записями [Доступ через SAF]\&quot;) {\n    Component(folderStorage, \&quot;SAF-хранилище\&quot;, \&quot;DocumentFile\&quot;, \&quot;Аудиофайлы звонков пользователя\&quot;)\n  }\n\n  Container_Boundary(models, \&quot;Файлы весов моделей [Закрытое хранилище]\&quot;) {\n    Component(modelFiles, \&quot;Файлы весов\&quot;, \&quot;GigaAM v3, WeSpeaker, Ruadapt Qwen3 4B GGUF\&quot;, \&quot;Веса моделей на диске\&quot;)\n  }\n\n  Container_Boundary(native, \&quot;Нативные библиотеки [Rust gigastt, C++ llama.cpp, JNI]\&quot;) {\n    Component(asrEngine, \&quot;AsrEngine\&quot;, \&quot;Обёртка gigastt через uniffi\&quot;, \&quot;Копирование файла в кэш, распознавание, склейка слов в реплики\&quot;)\n    Component(llmEngine, \&quot;LlmEngine + LlamaBridge\&quot;, \&quot;Обёртка llama.cpp через JNI\&quot;, \&quot;Загрузка GGUF, генерация токенов\&quot;)\n  }\n\n}\n\nSystem_Ext(hf, \&quot;Хостинг весов моделей\&quot;, \&quot;Источник файлов весов\&quot;)\n\nRel(user, mainActivity, \&quot;Работает с интерфейсом\&quot;)\nRel(mainActivity, core, \&quot;Получает ViewModel через фабрику\&quot;)\nRel(mainActivity, screens, \&quot;Показывает интерфейс\&quot;)\nRel(screens, mainVm, \&quot;Читает состояние списка\&quot;)\nRel(screens, detailVm, \&quot;Читает состояние карточки записи\&quot;)\n\nRel(mainVm, repoIface, \&quot;Читает записи и меняет избранное, статусы, удаления\&quot;)\nRel(mainVm, settingsIface, \&quot;Читает и меняет настройки\&quot;)\nRel(mainVm, scanner, \&quot;Регистрирует новый файл по запросу пользователя\&quot;)\nRel(mainVm, observer, \&quot;Ставит запись в очередь на транскрибацию\&quot;)\nRel(mainVm, downloader, \&quot;Запускает загрузку моделей\&quot;)\n\nRel(detailVm, repoIface, \&quot;Наблюдает запись, сегменты, резюме\&quot;)\nRel(detailVm, processor, \&quot;Запускает обработку и отменяет её\&quot;)\n\nRel(processor, repoIface, \&quot;Сохраняет сегменты, резюме и статусы\&quot;)\nRel(processor, asrIface, \&quot;Распознаёт файл\&quot;)\nRel(processor, sumIface, \&quot;Строит резюме по сегментам\&quot;)\n\nRel(observer, folderStorage, \&quot;Получает событие появления файла\&quot;)\nRel(observer, scanner, \&quot;Передаёт новый файл для регистрации\&quot;)\nRel(observer, queueInternal, \&quot;Добавляет файл в очередь\&quot;)\n\nRel(queueInternal, processor, \&quot;Передаёт файл на обработку при включённой авторасшифровке\&quot;)\nRel(queueInternal, settingsIface, \&quot;Проверяет согласие и настройки перед обработкой\&quot;)\n\nRel(repoImpl, repoIface, \&quot;Реализует\&quot;, \&quot;Implements\&quot;)\nRel(settingsImpl, settingsIface, \&quot;Реализует\&quot;, \&quot;Implements\&quot;)\nRel(asrEngine, asrIface, \&quot;Реализует\&quot;, \&quot;Implements\&quot;)\nRel(summarizer, sumIface, \&quot;Реализует\&quot;, \&quot;Implements\&quot;)\n\nRel(repoImpl, database, \&quot;Работает через DAO\&quot;)\nRel(settingsImpl, settingsStore, \&quot;Читает и пишет настройки\&quot;)\nRel(scanner, folderStorage, \&quot;Читает метаданные файла через SAF\&quot;)\nRel(scanner, repoIface, \&quot;Регистрирует новые записи\&quot;)\nRel(downloader, modelFiles, \&quot;Сохраняет веса\&quot;)\nRel(downloader, hf, \&quot;Скачивает около 3 ГБ весов\&quot;)\nRel(summarizer, llmEngine, \&quot;Генерирует ответ\&quot;)\nRel(llmEngine, modelFiles, \&quot;Загружает веса в память\&quot;)\nRel(asrEngine, modelFiles, \&quot;Загружает веса в память\&quot;)\n\nRel(core, repoImpl, \&quot;Создаёт\&quot;)\nRel(core, settingsImpl, \&quot;Создаёт\&quot;)\nRel(core, processor, \&quot;Создаёт\&quot;)\nRel(core, downloader, \&quot;Создаёт\&quot;)\nRel(core, observer, \&quot;Создаёт\&quot;)&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="Zfl0Adcp6dZ82PfP0xQn-120">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="Zfl0Adcp6dZ82PfP0xQn-121" parent="Zfl0Adcp6dZ82PfP0xQn-120" style="text;html=1;strokeColor=none;fillColor=none;fontSize=16;fontColor=light-dark(#333333,#cccccc);align=left;verticalAlign=top;spacingLeft=271;" value="Компонентная диаграмма приложения Call2Summary (уровень 3)" vertex="1">
+          <mxGeometry height="24" width="1042" x="2963.5" y="350" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Пользователь&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Person]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Владелец записей&lt;/div&gt;" mermaidId="n:user" mermaidBaseStyle="shape=mermaidPerson;perimeter=mermaidPersonPerimeter;whiteSpace=wrap;html=1;fillColor=#08427B;strokeColor=#073B6F;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Пользователь&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Person]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Владелец записей&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-122">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-120" style="shape=mermaidPerson;perimeter=mermaidPersonPerimeter;whiteSpace=wrap;html=1;fillColor=#08427B;strokeColor=#073B6F;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="173" width="216" x="890" y="1338.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Смартфон с Android&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[SYSTEM]&lt;/div&gt;" mermaidId="n:phone" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Смартфон с Android&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[SYSTEM]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-123">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-120" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="1219" width="4478" x="1237" y="404" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Приложение Call2Summary [Kotlin, Jetpack Compose]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:app" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Приложение Call2Summary [Kotlin, Jetpack Compose]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-124">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="1109" width="2859" x="47" y="74.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;MainActivity&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Activity]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Точка входа интерфейса, запрос&lt;br&gt;папки и уведомлений&lt;/div&gt;" mermaidId="n:mainActivity" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;MainActivity&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Activity]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Точка входа интерфейса, запрос&lt;br&gt;папки и уведомлений&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-125">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="10" y="897" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Экраны Compose&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Jetpack Compose,&lt;br&gt;Material 3]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Онбординг, список звонков, избранное,&lt;br&gt;настройки, карточка записи&lt;/div&gt;" mermaidId="n:screens" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Экраны Compose&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Jetpack Compose,&lt;br&gt;Material 3]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Онбординг, список с&lt;br&gt;календарём-лентой, избранное,&lt;br&gt;настройки, карточка записи&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-126">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="123" width="216" x="425" y="901.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;MainViewModel&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: ViewModel]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Список записей, онбординг,&lt;br&gt;настройки, избранное, удаление&lt;/div&gt;" mermaidId="n:mainVm" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;MainViewModel&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: ViewModel]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Список записей, онбординг,&lt;br&gt;настройки, избранное, удаление&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-127">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="902" y="934" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;DetailViewModel&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: ViewModel]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Карточка записи: расшифровка,&lt;br&gt;резюме, отмена&lt;/div&gt;" mermaidId="n:detailVm" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;DetailViewModel&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: ViewModel]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Карточка записи: расшифровка,&lt;br&gt;резюме, отмена&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-128">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="902" y="688" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;App и&lt;br&gt;AppViewModelFactory&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Application, ручной&lt;br&gt;DI]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Создаёт зависимости один раз и&lt;br&gt;раздаёт их экранам и фоновому&lt;br&gt;воркеру&lt;/div&gt;" mermaidId="n:core" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;App +&lt;br&gt;AppViewModelFactory&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Application, ручной&lt;br&gt;DI]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Создаёт зависимости один раз и&lt;br&gt;раздаёт их экранам и фоновому&lt;br&gt;воркеру&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-129">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="138" width="216" x="902" y="371" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingProcessor&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Домен]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Сценарий «расшифровать и, если&lt;br&gt;включено, составить резюме»;&lt;br&gt;ведёт статусы записи&lt;/div&gt;" mermaidId="n:processor" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingProcessor&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Домен]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Сценарий «расшифровать и, если&lt;br&gt;включено, составить резюме»;&lt;br&gt;ведёт статусы записи&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-130">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="111" width="216" x="1520.4" y="489" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingRepository&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" mermaidId="n:repoIface" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingRepository&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-131">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="71" width="216" x="2633" y="718.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SettingsRepository&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" mermaidId="n:settingsIface" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SettingsRepository&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-132">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="71" width="216" x="2173" y="625" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SpeechRecognizer&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" mermaidId="n:asrIface" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SpeechRecognizer&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-133">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="71" width="216" x="2173" y="765" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Summarizer&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" mermaidId="n:sumIface" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Summarizer&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Интерфейс домена]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-134">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="71" width="216" x="2173" y="301.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingRepositoryImpl&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Маппинг сущностей Room в&lt;br&gt;модели домена&lt;/div&gt;" mermaidId="n:repoImpl" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;RecordingRepositoryImpl&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Маппинг сущностей Room в&lt;br&gt;модели домена&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-135">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="1525.67" y="190" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SettingsRepositoryImpl&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Чтение и запись файла настроек&lt;/div&gt;" mermaidId="n:settingsImpl" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SettingsRepositoryImpl&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Чтение и запись&lt;br&gt;SharedPreferences&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-136">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="1525.67" y="349.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AudioFileScanner +&lt;br&gt;FolderSync&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных, SAF]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Регистрация нового файла по&lt;br&gt;событию FileObserver&lt;/div&gt;" mermaidId="n:scanner" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AudioFileScanner +&lt;br&gt;FolderSync&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных, SAF]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Регистрация нового файла по&lt;br&gt;событию FileObserver&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-137">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="114" width="216" x="2179" y="948.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;FileObserver +&lt;br&gt;RecordingQueue&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных,&lt;br&gt;Android FileObserver]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Получает событие появления&lt;br&gt;нового файла и добавляет его в&lt;br&gt;очередь на транскрибацию&lt;/div&gt;" mermaidId="n:observer" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;FileObserver +&lt;br&gt;RecordingQueue&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных,&lt;br&gt;Android FileObserver]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Получает событие появления&lt;br&gt;нового файла и добавляет его в&lt;br&gt;очередь на транскрибацию&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-138">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="138" width="216" x="1512.5" y="800" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;LlmSummarizer +&lt;br&gt;SummaryPrompts&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Сборка промпта ChatML и вызов&lt;br&gt;движка&lt;/div&gt;" mermaidId="n:summarizer" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;LlmSummarizer +&lt;br&gt;SummaryPrompts&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Сборка промпта ChatML и вызов&lt;br&gt;движка&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-139">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="114" width="216" x="1552" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;ModelDownloader +&lt;br&gt;ModelStore + LlmStore&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Параллельная загрузка весов с&lt;br&gt;докачкой&lt;/div&gt;" mermaidId="n:downloader" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;ModelDownloader +&lt;br&gt;ModelStore + LlmStore&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Слой данных]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Параллельная загрузка весов с&lt;br&gt;докачкой&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-140">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-124" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="114" width="216" x="1512.5" y="630" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Получает ViewModel через фабрику&lt;/div&gt;" mermaidId="e:mainActivity-&gt;core#1" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5278402699662542;exitY=1;entryX=0.544776119402985;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Получает ViewModel через фабрику&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-154">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-125" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-129">
+            <mxGeometry relative="1" x="0.3379" y="9" as="geometry">
+              <mxPoint y="1" as="offset" />
+              <Array as="points">
+                <mxPoint x="242" y="930" />
+                <mxPoint x="242" y="440" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Показывает интерфейс&lt;/div&gt;" mermaidId="e:mainActivity-&gt;screens#2" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5950095969289827;exitY=1;entryX=0.7056856187290971;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Показывает интерфейс&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-155">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-125" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-126">
+            <mxGeometry relative="1" y="12" as="geometry">
+              <mxPoint x="-1" as="offset" />
+              <Array as="points">
+                <mxPoint x="325.5" y="963" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает состояние списка&lt;/div&gt;" mermaidId="e:screens-&gt;mainVm#3" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6128440366972477;exitY=1;entryX=0.653250773993808;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает состояние списка&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-156">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-126" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-127">
+            <mxGeometry relative="1" x="-0.1954" y="12" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="771.5" y="983.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает состояние карточки записи&lt;/div&gt;" mermaidId="e:screens-&gt;detailVm#4" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5652173913043478;exitY=1;entryX=0.5686546463245492;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает состояние карточки записи&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-157">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-126" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-128">
+            <mxGeometry relative="1" x="0.4163" y="16" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="657" y="942.5" />
+                <mxPoint x="657" y="737.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает записи и меняет избранное, статусы, удаления&lt;/div&gt;" mermaidId="e:mainVm-&gt;repoIface#5" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.528013582342954;exitY=1;entryX=0.5222291797119598;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает записи и меняет избранное, статусы, удаления&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-158">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-127" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.8333;entryX=0;entryY=0.8334;" target="Zfl0Adcp6dZ82PfP0xQn-131">
+            <mxGeometry relative="1" x="-0.0524" y="11" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="1016.5" />
+                <mxPoint x="1134" y="1072.5" />
+                <mxPoint x="2576" y="1072.5" />
+                <mxPoint x="2576" y="777.7" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает и меняет настройки&lt;/div&gt;" mermaidId="e:mainVm-&gt;settingsIface#6" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.523470839260313;exitY=1;entryX=0.5183084063950489;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает и меняет настройки&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-159">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-127" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.6666;" target="Zfl0Adcp6dZ82PfP0xQn-132">
+            <mxGeometry relative="1" x="-0.2241" y="10" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2056" y="983.5" />
+                <mxPoint x="2056" y="672.3" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Регистрирует новый файл по запросу пользователя&lt;/div&gt;" mermaidId="e:mainVm-&gt;scanner#7" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5124559637644689;exitY=1;entryX=0.5151555437383674;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Регистрирует новый файл по запросу пользователя&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-160">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-127" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.6667;" target="Zfl0Adcp6dZ82PfP0xQn-137">
+            <mxGeometry relative="1" x="0.0364" y="13" as="geometry">
+              <mxPoint x="-1" as="offset" />
+              <Array as="points">
+                <mxPoint x="1144" y="1000" />
+                <mxPoint x="1144" y="1024.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Ставит запись в очередь на транскрибацию&lt;/div&gt;" mermaidId="e:mainVm-&gt;observer#8" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5111839132399457;exitY=1;entryX=0.5164717116256862;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Ставит запись в очередь на транскрибацию&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-161">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-127" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.6667;" target="Zfl0Adcp6dZ82PfP0xQn-138">
+            <mxGeometry relative="1" x="0.0777" y="11" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1144" y="967" />
+                <mxPoint x="1144" y="892" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Запускает загрузку моделей&lt;/div&gt;" mermaidId="e:mainVm-&gt;downloader#9" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5093290614398792;exitY=1;entryX=0.5111918319261732;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Запускает загрузку моделей&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-162">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-127" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.1667;entryX=0;entryY=0.6667;" target="Zfl0Adcp6dZ82PfP0xQn-140">
+            <mxGeometry relative="1" x="-0.2879" y="9" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="950.5" />
+                <mxPoint x="1134" y="851" />
+                <mxPoint x="1427" y="851" />
+                <mxPoint x="1427" y="706" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Наблюдает запись, сегменты, резюме&lt;/div&gt;" mermaidId="e:detailVm-&gt;repoIface#10" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5361577794010225;exitY=1;entryX=0.5296080066722268;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Наблюдает запись, сегменты, резюме&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-163">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-128" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-131">
+            <mxGeometry relative="1" x="0.0271" y="13" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1875.5" y="754" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Запускает обработку и отменяет её&lt;/div&gt;" mermaidId="e:detailVm-&gt;processor#11" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5502538071065991;exitY=1;entryX=0.5716129032258063;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Запускает обработку и отменяет её&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-164">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-128" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.6667;" target="Zfl0Adcp6dZ82PfP0xQn-130">
+            <mxGeometry relative="1" x="0.1635" y="12" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="721" />
+                <mxPoint x="1134" y="563" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" mermaidId="e:core-&gt;repoImpl#33" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5291754756871035;exitY=1;entryX=0.5232612781954886;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-183">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-129" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-135">
+            <mxGeometry relative="1" x="0.1118" y="8" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="394" />
+                <mxPoint x="1134" y="239.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" mermaidId="e:core-&gt;settingsImpl#34" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5249547920433997;exitY=1;entryX=0.5195806962025316;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-184">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-129" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-136">
+            <mxGeometry relative="1" x="-0.1731" y="8" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="417" />
+                <mxPoint x="1134" y="399" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" mermaidId="e:core-&gt;processor#35" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6175468483816012;exitY=1;entryX=0.6642011834319527;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-185">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-129" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.3333;" target="Zfl0Adcp6dZ82PfP0xQn-130">
+            <mxGeometry relative="1" x="-0.353" y="9" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1457" y="440" />
+                <mxPoint x="1457" y="526" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" mermaidId="e:core-&gt;downloader#36" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.51529933481153;exitY=1;entryX=0.5133865664631282;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-186">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-129" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.3333;" target="Zfl0Adcp6dZ82PfP0xQn-140">
+            <mxGeometry relative="1" x="-0.4128" y="10" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="463" />
+                <mxPoint x="1134" y="481" />
+                <mxPoint x="1447" y="481" />
+                <mxPoint x="1447" y="668" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" mermaidId="e:core-&gt;observer#37" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5190082644628099;exitY=1;entryX=0.520572450805009;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Создаёт&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-187">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-129" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.8333;entryX=0;entryY=0.3333;" target="Zfl0Adcp6dZ82PfP0xQn-138">
+            <mxGeometry relative="1" x="-0.4858" y="11" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1134" y="486" />
+                <mxPoint x="1134" y="522" />
+                <mxPoint x="1437" y="522" />
+                <mxPoint x="1437" y="846" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Сохраняет сегменты, резюме и статусы&lt;/div&gt;" mermaidId="e:processor-&gt;repoIface#12" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6121212121212123;exitY=1;entryX=0.6134185303514378;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Сохраняет сегменты, резюме и статусы&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-165">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-130" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.75;entryX=0;entryY=0.3334;" target="Zfl0Adcp6dZ82PfP0xQn-131">
+            <mxGeometry relative="1" x="0.1177" y="16" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1784" y="572.3" />
+                <mxPoint x="1784" y="588.5" />
+                <mxPoint x="2556" y="588.5" />
+                <mxPoint x="2556" y="742.2" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Распознаёт файл&lt;/div&gt;" mermaidId="e:processor-&gt;asrIface#13" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5471537807986406;exitY=1;entryX=0.5356783919597989;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Распознаёт файл&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-166">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-130" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.3334;" target="Zfl0Adcp6dZ82PfP0xQn-133">
+            <mxGeometry relative="1" x="-0.4712" y="13" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2096" y="544.5" />
+                <mxPoint x="2096" y="788.7" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Строит резюме по сегментам&lt;/div&gt;" mermaidId="e:processor-&gt;sumIface#14" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5365371955233705;exitY=1;entryX=0.5265519820493644;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Строит резюме по сегментам&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-167">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-130" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.25;entryX=0;entryY=0.6666;" target="Zfl0Adcp6dZ82PfP0xQn-134">
+            <mxGeometry relative="1" x="-0.2954" y="12" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1784" y="516.8" />
+                <mxPoint x="1784" y="503.5" />
+                <mxPoint x="2096" y="503.5" />
+                <mxPoint x="2096" y="348.8" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;/div&gt;" mermaidId="e:repoImpl-&gt;repoIface#20" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5382239382239383;exitY=0;entryX=0.5242320819112628;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;br&gt;&lt;i&gt;[Implements]&lt;/i&gt;&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-170">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-135" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.1666;" target="Zfl0Adcp6dZ82PfP0xQn-131">
+            <mxGeometry relative="1" x="-0.2179" y="17" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2576" y="256" />
+                <mxPoint x="2576" y="730.3" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Регистрирует&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;text-align:left;&quot;&gt;новые записи&lt;/div&gt;" mermaidId="e:scanner-&gt;repoIface#27" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5272336359292882;exitY=0;entryX=0.51558384547849;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Регистрирует новые записи&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-177">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-137" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.6666;" target="Zfl0Adcp6dZ82PfP0xQn-131">
+            <mxGeometry relative="1" x="-0.6468" y="15" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2556" y="986.5" />
+                <mxPoint x="2556" y="765.8" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;/div&gt;" mermaidId="e:settingsImpl-&gt;settingsIface#21" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5365853658536585;exitY=0;entryX=0.5233092580433355;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;br&gt;&lt;i&gt;[Implements]&lt;/i&gt;&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-171">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-136" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.3334;" target="Zfl0Adcp6dZ82PfP0xQn-132">
+            <mxGeometry relative="1" x="-0.4161" y="14" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2137" y="415.5" />
+                <mxPoint x="2137" y="648.7" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;/div&gt;" mermaidId="e:summarizer-&gt;sumIface#23" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5288900152052712;exitY=0;entryX=0.5164504170528267;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;br&gt;&lt;i&gt;[Implements]&lt;/i&gt;&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-173">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-139" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.3334;" target="Zfl0Adcp6dZ82PfP0xQn-134">
+            <mxGeometry relative="1" x="-0.3818" y="11" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2127" y="122" />
+                <mxPoint x="2127" y="325.17" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Передаёт новый файл для регистрации&lt;/div&gt;" mermaidId="e:observer-&gt;scanner#16" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.7197452229299363;exitY=0;entryX=0.6007067137809188;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Передаёт новый файл для регистрации&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-169">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-124" source="Zfl0Adcp6dZ82PfP0xQn-138" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.3333;" target="Zfl0Adcp6dZ82PfP0xQn-137">
+            <mxGeometry relative="1" x="-0.3853" y="23" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2116" y="892" />
+                <mxPoint x="2116" y="986.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Room / SQLite [База данных приложения]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:db" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Room / SQLite [База данных приложения]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-141">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="158" width="236" x="3386.5" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AppDatabase +&lt;br&gt;RecordingDao&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Room]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Три таблицы, каскадное удаление&lt;/div&gt;" mermaidId="n:database" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AppDatabase +&lt;br&gt;RecordingDao&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Room]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Три таблицы, каскадное удаление&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-142">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-141" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="102" width="216" x="10" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Настройки приложения [SharedPreferences]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:prefs" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Настройки приложения [SharedPreferences]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-143">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="155" width="236" x="3386.5" y="234" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Хранилище настроек&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: SharedPreferences]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Папка, авторасшифровка,&lt;br&gt;авторезюме, согласие&lt;/div&gt;" mermaidId="n:settingsStore" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Хранилище настроек&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: SharedPreferences]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Папка, авторасшифровка,&lt;br&gt;авторезюме, согласие&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-144">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-143" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="10" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Папка с записями [Доступ через SAF]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:folder" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Папка с записями [Доступ через SAF]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-145">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="155" width="236" x="3386.5" y="841.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SAF-хранилище&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: DocumentFile]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Аудиофайлы звонков&lt;br&gt;пользователя&lt;/div&gt;" mermaidId="n:folderStorage" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;SAF-хранилище&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: DocumentFile]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Аудиофайлы звонков&lt;br&gt;пользователя&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-146">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-145" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="99" width="216" x="10" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Файлы весов моделей [Закрытое хранилище]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:models" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Файлы весов моделей [Закрытое хранилище]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-147">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="165" width="236" x="4113.5" y="361.25" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Файлы весов&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: GigaAM v3,&lt;br&gt;WeSpeaker, Ruadapt Qwen3 4B&lt;br&gt;GGUF]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Веса моделей на диске&lt;/div&gt;" mermaidId="n:modelFiles" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Файлы весов&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: GigaAM v3,&lt;br&gt;WeSpeaker, Ruadapt Qwen3 4B&lt;br&gt;GGUF]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Веса моделей на диске&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-148">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-147" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="109" width="216" x="10" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Нативные библиотеки [Rust gigastt, C++ llama.cpp, JNI]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" mermaidId="n:native" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Нативные библиотеки [Rust gigastt, C++ llama.cpp, JNI]&lt;/div&gt;&lt;div style=&quot;font-size:14px;font-weight:normal;margin-top:4px;&quot;&gt;[CONTAINER]&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-149">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-123" style="rounded=1;absoluteArcSize=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;dashed=1;dashPattern=5 5;verticalAlign=top;align=center;spacingTop=2;fontSize=16;fontStyle=1;fontColor=#444444;fontFamily=Open Sans,sans-serif;fixDash=1;" vertex="1">
+            <mxGeometry height="319" width="236" x="3386.5" y="480" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AsrEngine&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Обёртка gigastt через&lt;br&gt;uniffi]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Копирование файла в кэш,&lt;br&gt;распознавание, склейка слов в&lt;br&gt;реплики&lt;/div&gt;" mermaidId="n:asrEngine" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;AsrEngine&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Обёртка gigastt через&lt;br&gt;uniffi]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Копирование файла в кэш,&lt;br&gt;распознавание, склейка слов в&lt;br&gt;реплики&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-150">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-149" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="123" width="216" x="10" y="186" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;LlmEngine + LlamaBridge&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Обёртка llama.cpp&lt;br&gt;через JNI]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Загрузка GGUF, генерация&lt;br&gt;токенов&lt;/div&gt;" mermaidId="n:llmEngine" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;LlmEngine + LlamaBridge&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Component: Обёртка llama.cpp&lt;br&gt;через JNI]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Загрузка GGUF, генерация&lt;br&gt;токенов&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-151">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-149" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#78A8D8;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="110" width="216" x="10" y="46" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;br&gt;&lt;i&gt;[Implements]&lt;/i&gt;&lt;/div&gt;" mermaidId="e:asrEngine-&gt;asrIface#22" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.4650614347998414;exitY=0;entryX=0.5354184031724382;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Реализует&lt;br&gt;&lt;i&gt;[Implements]&lt;/i&gt;&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-172">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-150" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.6666;" target="Zfl0Adcp6dZ82PfP0xQn-133">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="2100.84" as="offset" />
+              <Array as="points">
+                <mxPoint x="3792" y="748" />
+                <mxPoint x="3792" y="1193.5" />
+                <mxPoint x="2193" y="1193.5" />
+                <mxPoint x="2193" y="1172.5" />
+                <mxPoint x="2194" y="1172.5" />
+                <mxPoint x="2194" y="886.8" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Работает через DAO&lt;/div&gt;" mermaidId="e:repoImpl-&gt;database#24" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5571109358569926;exitY=0;entryX=0.4695796920516023;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Работает через DAO&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-174">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-135" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-142">
+            <mxGeometry relative="1" x="0.1054" y="21" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2963" y="297.5" />
+                <mxPoint x="2963" y="143" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает и пишет настройки&lt;/div&gt;" mermaidId="e:settingsImpl-&gt;settingsStore#25" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5192233009708739;exitY=1;entryX=0.5208245687841818;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает и пишет настройки&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-175">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-136" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-144">
+            <mxGeometry relative="1" x="0.6848" y="14" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2927" y="457" />
+                <mxPoint x="2927" y="329.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Читает метаданные файла через SAF&lt;/div&gt;" mermaidId="e:scanner-&gt;folderStorage#26" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6149134895115603;exitY=1;entryX=0.43979124236252565;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Читает метаданные файла через SAF&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-176">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-137" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.6667;" target="Zfl0Adcp6dZ82PfP0xQn-146">
+            <mxGeometry relative="1" x="0.3609" y="16" as="geometry">
+              <mxPoint x="1" as="offset" />
+              <Array as="points">
+                <mxPoint x="2927" y="1099" />
+                <mxPoint x="2927" y="953.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Получает событие появления файла&lt;/div&gt;" mermaidId="e:observer-&gt;folderStorage#15" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6731465599390128;exitY=1;entryX=0.4217923280423282;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Получает событие появления файла&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-168">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-138" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.3333;" target="Zfl0Adcp6dZ82PfP0xQn-146">
+            <mxGeometry relative="1" x="0.5762" y="14" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2911" y="920.5" />
+                <mxPoint x="3381.5" y="920.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Генерирует ответ&lt;/div&gt;" mermaidId="e:summarizer-&gt;llmEngine#30" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.602275824475334;exitY=1;entryX=0.4408690869086911;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Генерирует ответ&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-180">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-139" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-151">
+            <mxGeometry relative="1" x="0.6572" y="15" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="2893" y="158.5" />
+                <mxPoint x="2893" y="581" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Сохраняет веса&lt;/div&gt;" mermaidId="e:downloader-&gt;modelFiles#28" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5362826225334182;exitY=1;entryX=0.5404302670623146;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Сохраняет веса&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-178">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-140" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.25;" target="Zfl0Adcp6dZ82PfP0xQn-148">
+            <mxGeometry relative="1" x="0.5629" y="9" as="geometry">
+              <mxPoint y="1" as="offset" />
+              <Array as="points">
+                <mxPoint x="1831" y="742.5" />
+                <mxPoint x="1831" y="688.5" />
+                <mxPoint x="3217" y="688.5" />
+                <mxPoint x="3217" y="434.5" />
+                <mxPoint x="4108.5" y="434.5" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Загружает веса в память&lt;/div&gt;" mermaidId="e:llmEngine-&gt;modelFiles#31" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.11012199142762963;exitY=0;entryX=0.9302058353317345;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Загружает веса в память&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-181">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-151" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-148">
+            <mxGeometry relative="1" x="-0.2685" y="15" as="geometry">
+              <mxPoint x="1" as="offset" />
+              <Array as="points">
+                <mxPoint x="3627.5" y="581" />
+                <mxPoint x="3627.5" y="496" />
+                <mxPoint x="3969" y="496" />
+                <mxPoint x="3969" y="461.8" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Загружает веса в память&lt;/div&gt;" mermaidId="e:asrEngine-&gt;modelFiles#32" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0;exitY=0.685479296653432;entryX=1;entryY=0.6285564975031934;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Загружает веса в память&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-182">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-123" source="Zfl0Adcp6dZ82PfP0xQn-150" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3333;entryX=0;entryY=0.75;" target="Zfl0Adcp6dZ82PfP0xQn-148">
+            <mxGeometry relative="1" x="-0.5021" y="10" as="geometry">
+              <mxPoint x="1" as="offset" />
+              <Array as="points">
+                <mxPoint x="3792" y="707" />
+                <mxPoint x="3792" y="706" />
+                <mxPoint x="3979" y="706" />
+                <mxPoint x="3979" y="489" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Хостинг весов моделей&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Software System]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Источник файлов весов&lt;/div&gt;" mermaidId="n:hf" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#8A8A8A;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" mermaidBaseValue="&lt;div style=&quot;font-size:14px;font-weight:bold;line-height:1.07;white-space:nowrap;&quot;&gt;Хостинг весов моделей&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;[Software System]&lt;/div&gt;&lt;div style=&quot;font-size:11.48px;margin-top:3px;line-height:1.07;white-space:nowrap;&quot;&gt;Источник файлов весов&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-152">
+          <mxCell parent="Zfl0Adcp6dZ82PfP0xQn-120" style="rounded=1;absoluteArcSize=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#8A8A8A;strokeWidth=2;fontColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Open Sans,sans-serif;" vertex="1">
+            <mxGeometry height="87" width="216" x="5943" y="1169.5" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Работает с интерфейсом&lt;/div&gt;" mermaidId="e:user-&gt;mainActivity#0" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.6698191565673726;exitY=1;entryX=0.505171603196991;entryY=0;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Работает с интерфейсом&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-153">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-120" source="Zfl0Adcp6dZ82PfP0xQn-122" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;curved=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-125">
+            <mxGeometry relative="1" x="-0.2184" y="5" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="1232" y="1425" />
+                <mxPoint x="1279" y="1425" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;div style=&quot;text-align:left;&quot;&gt;Скачивает около 3 ГБ весов&lt;/div&gt;" mermaidId="e:downloader-&gt;hf#29" mermaidBaseStyle="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=1;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;exitX=0.5250329380764164;exitY=0;entryX=0.4938139931740616;entryY=1;align=center;verticalAlign=middle;" mermaidBaseValue="&lt;div style=&quot;text-align:left;&quot;&gt;Скачивает около 3 ГБ весов&lt;/div&gt;" id="Zfl0Adcp6dZ82PfP0xQn-179">
+          <mxCell edge="1" parent="Zfl0Adcp6dZ82PfP0xQn-120" source="Zfl0Adcp6dZ82PfP0xQn-140" style="endArrow=block;html=1;strokeColor=#444444;strokeWidth=1;curved=0;fontSize=12;fontColor=#444444;fontFamily=Open Sans,sans-serif;labelBackgroundColor=none;align=center;verticalAlign=middle;rounded=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;" target="Zfl0Adcp6dZ82PfP0xQn-152">
+            <mxGeometry relative="1" x="0.9236" y="13" as="geometry">
+              <mxPoint as="offset" />
+              <Array as="points">
+                <mxPoint x="4148" y="1184.5" />
+                <mxPoint x="4164" y="1184.5" />
+                <mxPoint x="4164" y="1213" />
+                <mxPoint x="5720" y="1213" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

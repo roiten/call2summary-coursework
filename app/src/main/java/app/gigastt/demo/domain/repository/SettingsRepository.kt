@@ -1,14 +1,15 @@
 package app.gigastt.demo.domain.repository
 
 import app.gigastt.demo.domain.model.AppSettings
+import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
-    fun get(): AppSettings
-    fun setFolder(uri: String?)
-    fun setAutoTranscribe(value: Boolean)
-    fun setAutoSummary(value: Boolean)
-    fun setConsent(value: Boolean)
-    /** Момент (ms с epoch), когда авторасшифровка была включена в последний раз.
-     *  Файлы с датой регистрации раньше этого момента не обрабатываются фоновым воркером. */
-    fun autoTranscribeEnabledAt(): Long
+    val settings: Flow<AppSettings>
+    suspend fun current(): AppSettings
+    suspend fun setFolder(uri: String?)
+    suspend fun setAutoTranscribe(enabled: Boolean)
+    suspend fun setAutoSummary(enabled: Boolean)
+    suspend fun setConsent(accepted: Boolean)
+    suspend fun setSpeakerName(recordingId: Long, speaker: Int, name: String)
+    fun observeSpeakerNames(recordingId: Long): Flow<Map<Int, String>>
 }

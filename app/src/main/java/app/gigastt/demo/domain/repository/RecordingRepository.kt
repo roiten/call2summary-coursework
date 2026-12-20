@@ -1,4 +1,4 @@
-﻿package app.gigastt.demo.domain.repository
+package app.gigastt.demo.domain.repository
 
 import app.gigastt.demo.domain.model.Recording
 import app.gigastt.demo.domain.model.Summary
@@ -7,27 +7,27 @@ import kotlinx.coroutines.flow.Flow
 
 interface RecordingRepository {
     fun observeAll(): Flow<List<Recording>>
+    /** Возвращает null, если запись удалена или не найдена. */
     fun observeOne(id: Long): Flow<Recording?>
-    fun observeSegments(id: Long): Flow<List<TranscriptSegment>>
-    fun observeSummary(id: Long): Flow<Summary?>
+
+    fun observeSegments(recordingId: Long): Flow<List<TranscriptSegment>>
+    /** Пустой [Summary] означает, что резюме ещё не сохранено. */
+    fun observeSummary(recordingId: Long): Flow<Summary>
 
     suspend fun get(id: Long): Recording?
-
-    /**
-     * Сохраняет запись и возвращает её id. Если запись с таким `fileUri` уже есть,
-     * обновляются название, дата и длительность, а избранное и статус сохраняются.
-     */
+    suspend fun findByUri(uri: String): Recording?
+    /** Возвращает id существующей записи для того же URI либо создаёт новую. */
     suspend fun save(recording: Recording): Long
-
     suspend fun setFavourite(id: Long, value: Boolean)
     suspend fun setStatus(id: Long, status: Recording.Status)
+    suspend fun updateDuration(id: Long, durationMs: Long)
     suspend fun hasSegments(id: Long): Boolean
-    suspend fun saveSegments(id: Long, segments: List<TranscriptSegment>)
-    suspend fun saveSummary(id: Long, text: String)
+    suspend fun saveSegments(recordingId: Long, segments: List<TranscriptSegment>)
+    suspend fun saveSummary(recordingId: Long, text: String)
+    suspend fun deleteSummary(recordingId: Long)
     suspend fun delete(id: Long)
-
-    /** После убитого процесса записи остаются в PROCESSING — возвращаем их в NEW/DONE. */
+    /** Сбрасывает зависшие PROCESSING после перезапуска процесса. */
     suspend fun resetProcessing()
+    /** Удаляет все расшифровки и резюме, оставляя записи и аудиофайлы. */
+    suspend fun clearResults()
 }
-
-

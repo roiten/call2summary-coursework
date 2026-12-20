@@ -1,47 +1,63 @@
-﻿package app.gigastt.demo.presentation
+package app.gigastt.demo.presentation
 
+import android.net.Uri
 import app.gigastt.demo.domain.model.Recording
 import app.gigastt.demo.domain.model.Summary
 import app.gigastt.demo.domain.model.TranscriptSegment
+import app.gigastt.demo.domain.usecase.ProcessingProgress
+import app.gigastt.demo.domain.usecase.ProcessingStage
 
-sealed interface Screen {
-    data class Onboarding(val step: Step) : Screen {
-        enum class Step { Welcome, Consent, Folder, Models }
-    }
-
-    data object Recordings : Screen
-    data object Favourites : Screen
-    data object Settings : Screen
-    data class Detail(val id: Long) : Screen
+enum class MainTab {
+    Recordings,
+    Favourites,
+    Settings
 }
 
-/** Разделы нижнего меню. */
-enum class MainTab { Recordings, Favourites, Settings }
-
 data class ListUiState(
-    val screen: Screen = Screen.Onboarding(Screen.Onboarding.Step.Welcome),
+    val initialized: Boolean = false,
     val recordings: List<Recording> = emptyList(),
-    val folderUri: android.net.Uri? = null,
-    val folderName: String = "",
-    val loading: Boolean = false,
+    val loading: Boolean = true,
     val error: String? = null,
+    val folderUri: Uri? = null,
+    val folderName: String = "",
+    val folderFileCount: Int = 0,
     val consent: Boolean = false,
     val autoTranscribe: Boolean = true,
     val autoSummary: Boolean = true,
-    val modelsReady: Boolean = false,
+    val speechReady: Boolean = false,
     val llmReady: Boolean = false,
+    val modelsReady: Boolean = false,
     val downloading: Boolean = false,
-    val downloadProgress: String = ""
-)
+    val downloadProgress: String = "",
+    val downloadError: String? = null,
+    val speechProgress: Float? = null,
+    val llmProgress: Float? = null,
+    val overallProgress: Float? = null,
+    val llmSizeMb: Long = 2263L,
+    val speechSizeMb: Long = 337L,
+    val progress: Map<Long, ProcessingProgress> = emptyMap(),
+    val storageBytes: Long = 0L,
+    val folderLoading: Boolean = false,
+    val folderError: String? = null,
+    val activeDownloadJob: Boolean = false
+) {
+    val favouriteRecordings: List<Recording>
+        get() = recordings.filter { it.isFavourite }
+}
 
 data class DetailUiState(
+    val loading: Boolean = true,
     val recording: Recording? = null,
     val segments: List<TranscriptSegment> = emptyList(),
-    val summary: Summary? = null,
-    /** Запись обрабатывается: без расшифровки — это распознавание, с ней — резюме. */
+    val summary: Summary = Summary(),
     val busy: Boolean = false,
-    val error: String? = null
+    val stage: ProcessingStage? = null,
+    val progress: Int? = null,
+    val error: String? = null,
+    val speakerNames: Map<Int, String> = emptyMap()
 ) {
-    val transcribing get() = busy && segments.isEmpty()
-    val summarizing get() = busy && segments.isNotEmpty()
+    val hasSummary: Boolean get() = summary.text.isNotBlank()
+    val hasTranscript: Boolean get() = segments.isNotEmpty()
+    val transcribing: Boolean get() = busy && stage == ProcessingStage.Transcribing
+    val summarizing: Boolean get() = busy && stage == ProcessingStage.Summarizing
 }

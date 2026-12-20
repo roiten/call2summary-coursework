@@ -1,779 +1,795 @@
-﻿> **Внимание:** код приведён к упрощённой архитектуре из `class-diagram-mvp.md` (3 таблицы, без use case-ов, добавлены `RecordingProcessor` и фоновый `FolderScanWorker`). Эта диаграмма описывает прежний, расширенный вариант.
+# Диаграмма классов приложения Call2Summary
 
-# Диаграмма классов — фактическая архитектура
-
-Соответствует коду в `app/src/main/java/app/gigastt/demo` на текущий момент.
-
-- **Presentation** — Compose + один `AppViewModel` (`mutableStateOf(AppUiState)`), без библиотеки навигации: экран выбирается по `AppUiState.screen`, раздел — по `AppUiState.tab`.
-- **Domain** — модели, интерфейсы репозиториев, use case-ы и сервисы суммаризации. Ни Room, ни `Uri`, ни JNI здесь нет.
-- **Data** — Room (сущности, DAO, мапперы), DataStore для настроек, SAF-чтение папки.
-- **Infrastructure** — нативное распознавание (`gigastt-uniffi` → `Engine`), локальная LLM (`LlamaBridge` → llama.cpp), загрузка весов (`ModelStore`, `LlmStore`).
-- **DI** — ручной `AppContainer` (синглтон на процесс), без Hilt.
+Архитектура: MVVM + элементы чистой архитектуры (Presentation → Domain → Data), ручной DI (`AppContainer`), Jetpack Compose + Navigation Compose, Room, DataStore, WorkManager, SAF, локальные GigaAM/ONNX Runtime и llama.cpp.
 
 ```mermaid
-
 classDiagram
+direction LR
 
-    %% ============================================================
-    %% PRESENTATION
-    %% ============================================================
-    class MainActivity {
-        <<presentation>>
-        -backgroundCrash String
-        +onCreate(Bundle)
-        -installUncaughtExceptionGuard()
-        -crashReport(Throwable) String
-        +onDestroy()
+%% ============================ Domain: models ============================
+namespace DomainModel {
+    class Recording {
+        <<data class>>
+        +Long id
+        +String title
+        +String fileUri
+        +Long date
+        +Long duration
+        +Boolean isFavourite
+        +Status status
+        +String preview
+        +Boolean hasSummary
+        +Boolean hasTranscript
     }
-    class AppViewModel {
-        <<presentation, AndroidViewModel>>
-        +state AppUiState
-        +start()
-        +setConsent(Boolean)
-        +acceptConsent()
-        +selectFolder(Uri)
-        +continueFromFolder()
-        +downloadModels()
-        +refreshRecordings()
-        +openRecording(Recording)
-        +retryTranscription()
-        +cancelTranscription()
-        +requestSummary()
-        +cancelSummary()
-        +toggleFavourite(Recording)
-        +deleteRecording(Recording, Boolean)
-        +selectTab(MainTab)
-        +setAutoTranscribe(Boolean)
-        +setAutoSummary(Boolean)
-        +back()
-        -loadFolder(Uri)
-        -process(Recording, Boolean)
-        -observeDetails(Recording)
-        -audioDurationMs(String) Long
-    }
-    class AppUiState {
-        <<presentation>>
-        +screen AppScreen
-        +tab MainTab
-        +consent Boolean
-        +modelsReady Boolean
-        +llmReady Boolean
-        +downloading Boolean
-        +downloadProgress String
-        +speechProgress String
-        +llmProgress String
-        +error String
-        +folderUri Uri
-        +folderName String
-        +loadingFiles Boolean
-        +recordings List~Recording~
-        +selectedRecording Recording
-        +transcription Transcription
-        +transcriptionPercent Int
-        +transcriptionEtaMs Long
-        +summary Summary
-        +summarizing Boolean
-        +summaryPercent Int
-        +summaryProgress String
-        +summaryError String
-        +autoTranscribe Boolean
-        +autoSummary Boolean
-    }
-    class AppScreen {
+
+    class Status {
         <<enumeration>>
-        Welcome
-        Consent
-        Folder
-        Models
-        Recordings
-        Detail
+        NEW
+        PROCESSING
+        DONE
+        FAILED
+        +fromStored(String) Status
     }
+
+    class TranscriptSegment {
+        <<data class>>
+        +Long startMs
+        +Long endMs
+        +Int speaker
+        +String text
+    }
+
+    class Summary {
+        <<data class>>
+        +String text
+    }
+
+    class AppSettings {
+        <<data class>>
+        +String folderUri
+        +Boolean autoTranscribe
+        +Boolean autoSummary
+        +Boolean consentAccepted
+        +Long autoTranscribeEnabledAt
+    }
+}
+
+%% ============================ Domain: repositories ============================
+namespace DomainRepository {
+    class RecordingRepository {
+        <<interface>>
+        +observeAll() Flow
+        +observeOne(Long id) Flow
+        +observeSegments(Long recordingId) Flow
+        +observeSummary(Long recordingId) Flow
+        +get(Long id) Recording
+        +findByUri(String uri) Recording
+        +save(Recording recording) Long
+        +setFavourite(Long id, Boolean value)
+        +setStatus(Long id, Recording.Status status)
+        +updateDuration(Long id, Long durationMs)
+        +hasSegments(Long id) Boolean
+        +saveSegments(Long recordingId, List~TranscriptSegment~ segments)
+        +saveSummary(Long recordingId, String text)
+        +deleteSummary(Long recordingId)
+        +delete(Long id)
+        +resetProcessing()
+        +clearResults()
+    }
+
+    class SettingsRepository {
+        <<interface>>
+        +Flow~AppSettings~ settings
+        +current() AppSettings
+        +setFolder(String uri)
+        +setAutoTranscribe(Boolean enabled)
+        +setAutoSummary(Boolean enabled)
+        +setConsent(Boolean accepted)
+        +setSpeakerName(Long recordingId, Int speaker, String name)
+        +observeSpeakerNames(Long recordingId) Flow~Map~
+    }
+}
+
+%% ============================ Domain: services ============================
+namespace DomainService {
+    class SpeechRecognizer {
+        <<interface>>
+        +transcribe(String fileUri, Function1 onProgress) List~TranscriptSegment~
+    }
+
+    class Summarizer {
+        <<interface>>
+        +summarize(List~TranscriptSegment~ segments, Function2 onToken) String
+    }
+}
+
+%% ============================ Domain: summarizer ============================
+namespace DomainSummarizer {
+    class LlmBudget {
+        <<object>>
+        +Int CONTEXT_HIGH_RAM
+        +Int CONTEXT_MID_RAM
+        +Int HIGH_RAM_THRESHOLD_MB
+        +Int PROMPT_OVERHEAD_TOKENS
+        +Int ANSWER_TOKENS
+        +Int CHARS_PER_TOKEN
+        +contextTokens(Int totalRamMb) Int
+        +transcriptChars(Int contextTokens) Int
+    }
+
+    class SummaryPrompts {
+        <<object>>
+        +render(List~TranscriptSegment~ segments) String
+        +summary(String transcript) String
+        +summaryFromProtocol(String protocol) String
+        +protocolUpdate(String protocol, String chunk) String
+        +correction(String summary, List~String~ missing) String
+    }
+
+    class TranscriptChunker {
+        <<object>>
+        +chunk(List~String~ lines, Int maxChars, Int overlapLines) List~String~
+    }
+
+    class SummaryVerifier {
+        <<object>>
+        +missingNumbers(String summary, String source) List~String~
+    }
+}
+
+%% ============================ Domain: use case ============================
+namespace DomainUsecase {
+    class RecordingProcessor {
+        -RecordingRepository recordings
+        -SpeechRecognizer recognizer
+        -Summarizer summarizer
+        -ConcurrentHashMap running
+        -MutableStateFlow progress
+        +isRunning(Long id) Boolean
+        +isIdle() Boolean
+        +cancel(Long id)
+        +process(Long id, Boolean autoSummarize) Throwable
+        +summarize(Long id, List~TranscriptSegment~ segments, Function2 onToken)
+    }
+
+    class ProcessingStage {
+        <<enumeration>>
+        Transcribing
+        Summarizing
+    }
+
+    class ProcessingProgress {
+        <<data class>>
+        +ProcessingStage stage
+        +Int percent
+    }
+}
+
+%% ============================ Data: local / Room ============================
+namespace DataLocal {
+    class RecordingEntity {
+        <<entity>>
+        +Long id
+        +String title
+        +String fileUri
+        +Long date
+        +Long duration
+        +Boolean isFavourite
+        +String status
+    }
+
+    class SegmentEntity {
+        <<entity>>
+        +Long id
+        +Long recordingId
+        +Long startMs
+        +Long endMs
+        +Int speaker
+        +String text
+    }
+
+    class SummaryEntity {
+        <<entity>>
+        +Long recordingId
+        +String text
+    }
+
+    class RecordingWithPreview {
+        <<data class>>
+        +RecordingEntity recording
+        +String summaryPreview
+        +String segmentPreview
+    }
+
+    class RecordingDao {
+        <<interface, Dao>>
+        +observeAll() Flow
+        +observeAllWithPreview() Flow
+        +observeOne(Long id) Flow
+        +get(Long id) RecordingEntity
+        +findByUri(String uri) RecordingEntity
+        +insert(RecordingEntity recording) Long
+        +updateMeta(Long id, String title, Long date, Long duration)
+        +updateDuration(Long id, Long duration)
+        +setFavourite(Long id, Boolean value)
+        +setStatus(Long id, String status)
+        +resetProcessing()
+        +delete(Long id)
+        +observeSegments(Long recordingId) Flow
+        +segmentCount(Long recordingId) Int
+        +replaceSegments(Long recordingId, List~SegmentEntity~ segments)
+        +observeSummary(Long recordingId) Flow
+        +saveSummary(SummaryEntity summary)
+        +deleteSummary(Long recordingId)
+        +clearResults()
+    }
+
+    class AppDatabase {
+        <<abstract, RoomDatabase>>
+        +recordingDao() RecordingDao
+        +String NAME
+    }
+}
+
+%% ============================ Data: repositories ============================
+namespace DataRepository {
+    class RecordingRepositoryImpl {
+        -AppDatabase db
+        -RecordingDao dao
+        +observeAll() Flow
+        +observeOne(Long id) Flow
+        +observeSegments(Long recordingId) Flow
+        +observeSummary(Long recordingId) Flow
+        +get(Long id) Recording
+        +findByUri(String uri) Recording
+        +save(Recording recording) Long
+        +setFavourite(Long id, Boolean value)
+        +setStatus(Long id, Recording.Status status)
+        +updateDuration(Long id, Long durationMs)
+        +hasSegments(Long id) Boolean
+        +saveSegments(Long recordingId, List~TranscriptSegment~ segments)
+        +saveSummary(Long recordingId, String text)
+        +deleteSummary(Long recordingId)
+        +delete(Long id)
+        +resetProcessing()
+        +clearResults()
+    }
+
+    class SettingsRepositoryImpl {
+        -DataStore~Preferences~ dataStore
+        +Flow~AppSettings~ settings
+        +current() AppSettings
+        +setFolder(String uri)
+        +setAutoTranscribe(Boolean enabled)
+        +setAutoSummary(Boolean enabled)
+        +setConsent(Boolean accepted)
+        +setSpeakerName(Long recordingId, Int speaker, String name)
+        +observeSpeakerNames(Long recordingId) Flow~Map~
+    }
+}
+
+%% ============================ Data: scanner / SAF ============================
+namespace DataScanner {
+    class AudioFile {
+        <<data class>>
+        +String uri
+        +String name
+        +Long modifiedAt
+    }
+
+    class AudioFolder {
+        <<data class>>
+        +String name
+        +List~AudioFile~ files
+    }
+
+    class AudioFileScanner {
+        +scan(Uri treeUri) AudioFolder
+    }
+
+    class FolderObserver {
+        <<object>>
+        +observe(Context context, Uri treeUri) Flow
+    }
+
+    class SyncResult {
+        <<data class>>
+        +AudioFolder folder
+        +List~Recording~ newRecordings
+    }
+
+    class FolderSync {
+        -AudioFileScanner scanner
+        -RecordingRepository recordings
+        +sync(Uri treeUri) SyncResult
+    }
+}
+
+%% ============================ Data: download / native stores ============================
+namespace DataDownload {
+    class ModelDownloader {
+        -Context context
+        +speechReady() Boolean
+        +llmReady() Boolean
+        +allReady() Boolean
+        +speechProgressOnDisk() Float
+        +llmProgressOnDisk() Float
+        +cancelActiveDownload()
+        +downloadAll(Function0 isActive, Function2 onProgress)
+        +totalSizeBytes() Long
+        +speechSizeMb() Long
+        +llmSizeMb() Long
+    }
+}
+
+namespace NativeStores {
+    class ModelStore {
+        <<object>>
+        +dir(Context ctx) File
+        +isReady(Context ctx) Boolean
+        +totalBytes() Long
+        +progressOnDisk(Context ctx) Float
+        +download(Context ctx, Function1 onProgress, Function0 isActive)
+        +sha256(File file, Function0 isActive) String
+    }
+
+    class ModelFile {
+        <<data class>>
+        +String localName
+        +String sha256
+        +String downloadUrl
+        +Long sizeBytes
+    }
+
+    class LlmStore {
+        <<object>>
+        +MODEL_ASSET: String
+        +LABEL: String
+        +dir(Context ctx) File
+        +isReady(Context ctx) Boolean
+        +progressOnDisk(Context ctx) Float
+        +sizeMb(Context ctx) Long
+        +download(Context ctx, Function1 onProgress, Function0 isActive)
+        +appEntry(Context ctx) AppEntry
+        +parseAppEntry(String text) AppEntry
+    }
+
+    class AppEntry {
+        <<data class>>
+        +String modelId
+        +String fileName
+        +String modelUrl
+        +Long sizeBytes
+    }
+
+    class HttpFetch {
+        <<object>>
+        +download(String url, File dest, String label, Function1 onProgress, Function0 isActive)
+        +cancelActive()
+    }
+
+    class LlmEngine {
+        <<object>>
+        +generate(Context ctx, String prompt, Int maxTokens, Function2 onToken) String
+        +contextTokens(Context ctx) Int
+        +release()
+    }
+
+    class LlamaBridge {
+        <<object>>
+        +LIBRARY: String
+        +isAvailable() Boolean
+        +load(String modelPath, Int contextTokens, Int threads) Long
+        +generate(Long handle, String prompt, Int maxTokens, Float temperature, Float topP, Float repeatPenalty, Function1 onToken) Int
+        +cancel(Long handle)
+        +free(Long handle)
+    }
+
+    class MiniJson {
+        <<object>>
+        +parseObject(String text) Map
+    }
+}
+
+%% ============================ Data: model services ============================
+namespace DataService {
+    class AsrEngine {
+        -Context context
+        +transcribe(String fileUri, Function1 onProgress) List~TranscriptSegment~
+        +groupWords(List~Word~ words) List~TranscriptSegment~
+        -ensureNativeLoaded()
+    }
+
+    class Word {
+        <<data class>>
+        +String text
+        +Double start
+        +Double end
+        +UInt speaker
+    }
+
+    class LlmSummarizer {
+        -Context context
+        +summarize(List~TranscriptSegment~ segments, Function2 onToken) String
+        -verifyAndCorrect(String summary, String source) String
+    }
+}
+
+%% ============================ Background ============================
+namespace Background {
+    class BackgroundScan {
+        <<object>>
+        +schedule(Context context)
+        +runNow(Context context)
+    }
+
+    class FolderScanWorker {
+        +doWork() Result
+        -processRecording(App app, Recording recording, Boolean autoSummary)
+        -foregroundInfo() ForegroundInfo
+    }
+
+    class ProgressNotifications {
+        <<object>>
+        +ensureChannel(Context context)
+        +notifyModelProgress(Context context, String title, String text, Int percent)
+        +cancelModel(Context context)
+        +notifyProcessing(Context context, String title, String text, Int percent)
+        +cancelProcessing(Context context)
+        +processingNotification(Context context, String title, String text) Notification
+    }
+}
+
+%% ============================ Presentation ============================
+namespace Presentation {
+    class ListUiState {
+        <<data class>>
+        +Boolean initialized
+        +List~Recording~ recordings
+        +Boolean loading
+        +String error
+        +Uri folderUri
+        +String folderName
+        +Int folderFileCount
+        +Boolean consent
+        +Boolean autoTranscribe
+        +Boolean autoSummary
+        +Boolean speechReady
+        +Boolean llmReady
+        +Boolean modelsReady
+        +Boolean downloading
+        +String downloadProgress
+        +String downloadError
+        +Float speechProgress
+        +Float llmProgress
+        +Float overallProgress
+        +Long llmSizeMb
+        +Long speechSizeMb
+        +Map progress
+        +Long storageBytes
+        +Boolean folderLoading
+        +String folderError
+        +List~Recording~ favouriteRecordings
+    }
+
+    class DetailUiState {
+        <<data class>>
+        +Boolean loading
+        +Recording recording
+        +List~TranscriptSegment~ segments
+        +Summary summary
+        +Boolean busy
+        +ProcessingStage stage
+        +Int progress
+        +String error
+        +Map speakerNames
+        +Boolean hasSummary
+        +Boolean hasTranscript
+        +Boolean transcribing
+        +Boolean summarizing
+    }
+
     class MainTab {
         <<enumeration>>
         Recordings
         Favourites
         Settings
     }
-    class Call2SummaryApp {
-        <<Composable root>>
-        +Call2SummaryApp(state, callbacks)
-        +CrashOverlay(message, onDismiss)
+
+    class MainViewModel {
+        -App app
+        -MutableStateFlow state
+        -Job folderJob
+        -Job observerJob
+        -Job downloadJob
+        -AtomicLong downloadGeneration
+        +start()
+        +acceptConsent()
+        +setConsent(Boolean accepted)
+        +selectFolder(Uri uri)
+        +refreshRecordings()
+        +refreshModels()
+        +downloadModels()
+        +pauseDownload()
+        +setAutoTranscribe(Boolean enabled)
+        +setAutoSummary(Boolean enabled)
+        +toggleFavourite(Recording recording)
+        +deleteRecording(Recording recording, Boolean deleteAudio)
+        +clearAllResults()
+        +dismissError()
+        +dismissFolderError()
     }
-    class OnboardingScreens {
-        <<Composables>>
-        +WelcomeScreen(onStart)
-        +ConsentScreen(state, onConsent, onAccept, onBack)
-        +FolderScreen(state, onPick, onContinue, onBack)
-        +ModelsScreen(state, onDownload, onBack)
+
+    class DetailViewModel {
+        -App app
+        -Long id
+        -MutableStateFlow errorFlow
+        -MutableStateFlow busyFlow
+        -MutableStateFlow stageFlow
+        +MutableStateFlow streamingSummary
+        +StateFlow state
+        +transcribe()
+        +summarize()
+        +retry()
+        +cancel()
+        +clearError()
+        +toggleFavourite()
+        +deleteSummary()
+        +saveSpeakerNames(Map names)
+        +delete(Boolean deleteAudio, Function0 onDone)
     }
-    class RecordingsScreens {
-        <<Composables>>
-        +RecordingListScreen(state, onRefresh, onOpen, onPickFolder)
-        +FavouritesScreen(state, onOpen, onToggleFavourite, onRefresh)
-        +SettingsScreen(state, onPickFolder, onRefresh, onAutoTranscribe, onAutoSummary)
-        +RecordList(title, records, listState, selectedDay)
-        +ErrorCard(message)
+
+    class AppViewModelFactory {
+        -App app
+        -Long recordingId
+        +create(Class modelClass) T
     }
-    class RecordingDetailScreen {
-        <<Composable>>
-        +RecordingDetailScreen(recording, transcription, summary, callbacks)
-        +SummaryBlock(summary, summarizing, progress)
-        +TranscriptTurn(segment, canSeek, onSeek)
+
+    class Errors {
+        <<utility>>
+        +failureMessage(Throwable error) String
     }
-    class UiKit {
-        <<Composables>>
-        +HeroHeader(title, subtitle, tint, onBack)
-        +WeekStrip(days, selectedDay, daysWithRecords, onSelect)
-        +RecordRow(recording, onClick, onToggleFavourite)
-        +RecordAvatar(recording, size)
-        +StatusBadge(status)
-        +FloatingNav(selected, onSelect)
-        +SettingsRow(icon, title, subtitle, trailing)
-        +SettingsSwitch(checked, onCheckedChange)
-        +PillButton(text, onClick, tonal, outlined, danger)
-        +Chip(text, icon, tonal)
-        +HintCard(icon, text)
-        +EmptyState(icon, title, text, action)
+}
+
+%% ============================ DI / Application ============================
+namespace Core {
+    class App {
+        +AppContainer container
+        +CoroutineScope appScope
+        +onCreate()
     }
-    class Formatters {
-        <<file functions>>
-        +startOfDay(ms) Long
-        +dayKey(ms) Int
-        +dayLabel(ms) String
-        +dayOfWeekShort(ms) String
-        +timeLabel(ms) String
-        +durationLabel(ms) String
-        +firstLine(text) String
-        +displayName(title) String
+
+    class AppContainer {
+        +AppDatabase database
+        +RecordingRepository recordings
+        +SettingsRepository settings
+        +AudioFileScanner scanner
+        +FolderSync folderSync
+        +ModelDownloader downloader
+        +RecordingProcessor processor
     }
-    class PlayerUi {
-        <<Composables>>
-        +rememberRecordingPlayer(uri) RecordingPlayer
-        +RecordingPlayerBar(player)
-        +formatPlaybackTime(ms) String
+
+    class MainActivity {
+        -MainViewModel viewModel
+        +onCreate(Bundle savedInstanceState)
     }
+
     class RecordingPlayer {
-        <<presentation state>>
-        +isPlaying Boolean
-        +isReady Boolean
-        +durationMs Int
-        +positionMs Int
-        +error String
+        -Context context
+        -Uri uri
+        -MediaPlayer player
+        +Boolean isPlaying
+        +Boolean isReady
+        +Int durationMs
+        +Int positionMs
+        +String error
         +toggle()
-        +seekTo(Int)
+        +pause()
+        +seekTo(Int ms)
+        +skip(Long deltaMs)
         +retry()
         +release()
-        +setForeground(Boolean)
+    }
+}
+
+%% ============================ UI ============================
+namespace UI {
+    class Call2SummaryApp {
+        <<Compose navigation>>
+        +Routes
     }
 
-    %% ============================================================
-    %% DOMAIN: MODELS
-    %% ============================================================
-    class Recording {
-        <<domain model>>
-        +id Long
-        +title String
-        +fileUri String
-        +dateTime Long
-        +duration Long
-        +isFavourite Boolean
-        +status RecordingStatus
-        +sizeBytes Long
-        +summaryPreview String
-        +transcriptPreview String
-    }
-    class RecordingStatus {
-        <<enumeration>>
-        New
-        Transcribing
-        Transcribed
-        Summarizing
-        Done
-        Failed
-        +allowsTranscription Boolean
-        +allowsSummary Boolean
-        +fromStorage(value) RecordingStatus
-    }
-    class TranscriptSegment {
-        <<domain model>>
-        +id Long
-        +speakerId Long
-        +speakerNumber Int
-        +speakerName String
-        +startMs Long
-        +endMs Long
-        +text String
-    }
-    class Transcription {
-        <<sealed interface>>
-        Absent
-        Processing
-        Ready(segments, durationMs)
-        Failed(message)
-    }
-    class Speaker {
-        <<domain model>>
-        +id Long
-        +speakerCode String
-        +speakerName String
-        +phoneNumber String
-    }
-    class Summary {
-        <<domain model>>
-        +text String
-        +createdAt Long
-        +isEmpty Boolean
-    }
-    class RecordingDetails {
-        <<domain model>>
-        +recording Recording
-        +transcription Transcription
-        +summary Summary
-    }
-    class Settings {
-        <<domain model>>
-        +audioDirUri String
-        +autoTranscribeEnabled Boolean
-        +autoSummaryEnabled Boolean
-        +consentAccepted Boolean
-        +createdAt Long
-        +canProcessAutomatically Boolean
+    class OnboardingScreens {
+        <<Compose screens>>
+        +WelcomeScreen()
+        +ConsentScreen()
+        +FolderScreen()
+        +ModelsScreen()
     }
 
-    %% ============================================================
-    %% DOMAIN: REPOSITORIES
-    %% ============================================================
-    class RecordingRepository {
-        <<interface>>
-        +observeRecordings() Flow~List~Recording~~
-        +findByUri(fileUri) Recording
-        +upsertScanned(recording) Recording
-        +observeDetails(recordingId) Flow~RecordingDetails~
-        +setFavourite(recordingId, isFavourite)
-        +delete(recordingId)
-        +updateStatus(recordingId, status)
-        +saveTranscription(recordingId, segments, durationMs, speakerCodes)
-        +saveSummary(recordingId, summary)
-    }
-    class SettingsRepository {
-        <<interface>>
-        +observeSettings() Flow~Settings~
-        +current() Settings
-        +setAudioDirUri(uri)
-        +setConsentAccepted(accepted)
-        +setAutoTranscribeEnabled(enabled)
-        +setAutoSummaryEnabled(enabled)
+    class RecordingsScreens {
+        <<Compose screens>>
+        +RecordingsScreen()
+        +FavouritesScreen()
     }
 
-    %% ============================================================
-    %% DOMAIN: USE CASES
-    %% ============================================================
-    class ObserveRecordingsUseCase {
-        <<use case>>
-        +invoke() Flow~List~Recording~~
-    }
-    class ObserveRecordingDetailsUseCase {
-        <<use case>>
-        +invoke(recordingId) Flow~RecordingDetails~
-    }
-    class ScanRecordingsUseCase {
-        <<use case>>
-        +invoke(scanned) ScanResult
-    }
-    class ScanResult {
-        <<data, nested in ScanRecordingsUseCase>>
-        +added List~Recording~
-        +updatedCount Int
-        +hasChanges Boolean
-    }
-    class ProcessRecordingUseCase {
-        <<use case>>
-        +invoke(recording, transcribe, summarize, autoSummary) ProcessingResult
-    }
-    class RecognitionOutput {
-        <<data, nested in ProcessRecordingUseCase>>
-        +segments List~TranscriptSegment~
-        +durationMs Long
-        +speakerCodes Map~Int,String~
-    }
-    class ProcessingResult {
-        <<data, nested in ProcessRecordingUseCase>>
-        +transcriptionSaved Boolean
-        +summarySaved Boolean
-        +error Throwable
-    }
-    class BuildSummaryUseCase {
-        <<use case>>
-        +invoke(segments, generate, onProgress, onToken) SummaryResult
-        -finalize(draft, source, chunks, generate) SummaryResult
-    }
-    class SummaryProgress {
-        <<data, nested Progress in BuildSummaryUseCase>>
-        +done Int
-        +total Int
-        +percent Int
-    }
-    class SummaryResult {
-        <<data, nested Result in BuildSummaryUseCase>>
-        +text String
-        +chunks Int
-        +unsupportedNumbers List~String~
-        +corrected Boolean
-    }
-    class ToggleFavouriteUseCase {
-        <<use case>>
-        +invoke(recording)
-    }
-    class DeleteRecordingUseCase {
-        <<use case>>
-        +invoke(recording)
+    class SettingsScreens {
+        <<Compose screens>>
+        +SettingsScreen()
+        +FolderSettingsScreen()
+        +BackgroundScreen()
+        +PrivacyScreen()
+        +AboutScreen()
+        +LicensesScreen()
+        +LicenseDetailScreen()
     }
 
-    %% ============================================================
-    %% DOMAIN: SUMMARIZER / TRANSCRIPT SERVICES
-    %% ============================================================
-    class TranscriptChunker {
-        <<domain service>>
-        +chunk(segments) List~TranscriptChunk~
-        +render(segments) String
-        -splitIfTooLong(segment) List~TranscriptSegment~
-    }
-    class TranscriptChunk {
-        <<data>>
-        +index Int
-        +segments List~TranscriptSegment~
-        +estimatedTokens Int
-        +text String
-    }
-    class TokenEstimator {
-        <<domain service>>
-        +estimate(text) Int
-        +fits(text, tokens) Boolean
-    }
-    class LlmBudget {
-        <<domain service>>
-        +isSupported(totalRamMb) Boolean
-        +contextTokens(totalRamMb) Int
-        +chunkTokens(contextTokens) Int
-    }
-    class SummaryPrompts {
-        <<domain service>>
-        +noteUpdate(notes, chunk) String
-        +finalFromNotes(notes) String
-        +finalFromTranscript(transcript) String
-        +correctSummary(draft, source, problems) String
-    }
-    class SummaryFormatter {
-        <<domain service>>
-        +format(raw) String
-        +problems(draft, source) List~String~
-        +sectionBody(text, section) String
-    }
-    class SummaryVerifier {
-        <<domain service>>
-        +unsupportedNumbers(summary, source) List~String~
-        +violationRatio(summary, source) Double
-    }
-    class SpeakerNormalizer {
-        <<domain service>>
-        +normalize(segments, minShare, maxSpeakers) List~TranscriptSegment~
-        +speechBySpeaker(segments) Map~UInt,Long~
+    class DetailScreen {
+        <<Compose screen>>
+        +DetailScreen()
+        +SummaryCard()
+        +SummaryInProgressCard()
+        +TranscriptTurnRow()
+        +FragmentSheet()
     }
 
-    %% ============================================================
-    %% DATA: ROOM + SETTINGS
-    %% ============================================================
-    class RoomRecordingRepository {
-        <<repository impl>>
-        -numbered(speakers) Map~Long,Pair~
-    }
-    class DataStoreSettingsRepository {
-        <<repository impl>>
-        -edit(block)
-    }
-    class GigaSttDatabase {
-        <<RoomDatabase>>
-        +callRecordDao() CallRecordDao
-        +transcriptionDao() TranscriptionDao
-        +summaryDao() SummaryDao
-        +get(context) GigaSttDatabase
-    }
-    class CallRecordDao {
-        <<dao>>
-        +observeAll() Flow~List~CallRecordEntity~~
-        +observeById(id) Flow~CallRecordEntity~
-        +observePreviews() Flow~List~RecordingPreviewRow~~
-        +findById(id) CallRecordEntity
-        +findByUri(fileUri) CallRecordEntity
-        +insert(entity) Long
-        +update(entity)
-        +setFavourite(id, isFavourite)
-        +setStatus(id, status)
-        +setDuration(id, durationMs)
-        +updateFileMeta(id, title, dateTime, sizeBytes)
-        +deleteById(id)
-    }
-    class RecordingPreviewRow {
-        <<projection>>
-        +callId Long
-        +summaryText String
-        +transcriptText String
-    }
-    class TranscriptionDao {
-        <<dao>>
-        +observeByCallId(callId) Flow~TranscriptionEntity~
-        +findByCallId(callId) TranscriptionEntity
-        +observeSegments(transcriptionId) Flow~List~TranscriptionSegmentEntity~~
-        +segments(transcriptionId) List~TranscriptionSegmentEntity~
-        +observeSpeakers(callId) Flow~List~SpeakerEntity~~
-        +speakers(callId) List~SpeakerEntity~
-        +upsertTranscription(entity) Long
-        +insertSpeakers(speakers) List~Long~
-        +insertSegments(segments)
-        +deleteSegments(transcriptionId)
-        +deleteByCallId(callId)
-    }
-    class SummaryDao {
-        <<dao>>
-        +observeByCallId(callId) Flow~SummaryEntity~
-        +findByCallId(callId) SummaryEntity
-        +upsert(entity) Long
-        +deleteByCallId(callId)
-    }
-    class CallRecordEntity {
-        <<entity, CALL_RECORD>>
-        +id Long
-        +title String
-        +fileUri String
-        +duration Long
-        +dateTime Long
-        +isFavourite Boolean
-        +status String
-        +sizeBytes Long
-    }
-    class TranscriptionEntity {
-        <<entity, TRANSCRIPTION>>
-        +id Long
-        +callId Long
-        +duration Long
-        +createdAt Long
-    }
-    class SpeakerEntity {
-        <<entity, SPEAKER>>
-        +id Long
-        +callId Long
-        +speakerCode String
-        +speakerName String
-        +phoneNumber String
-    }
-    class TranscriptionSegmentEntity {
-        <<entity, TRANSCRIPTION_SEGMENT>>
-        +id Long
-        +transcriptionId Long
-        +speakerId Long
-        +startTime Long
-        +endTime Long
-        +text String
-    }
-    class SummaryEntity {
-        <<entity, SUMMARY>>
-        +id Long
-        +callId Long
-        +text String
-        +createdAt Long
-    }
-    class RecordingMappers {
-        <<mappers, file functions>>
-        +callRecordToDomain() Recording
-        +recordingToEntity() CallRecordEntity
-        +summaryToDomain() Summary
-        +summaryToEntity(callId) SummaryEntity
-        +segmentToDomain(speakers) TranscriptSegment
+    class Components {
+        <<Compose UI kit>>
+        +HarmonyTheme()
+        +PrimaryButton()
+        +TonalButton()
+        +PillButton()
+        +HarmonySwitch()
+        +HarmonyCheckbox()
+        +HarmonyCard()
+        +RecordingRow()
+        +WeekStrip()
+        +BottomNav()
+        +AudioPlayerBar()
+        +HarmonyDialog()
+        +BottomSheetDialog()
     }
 
-    %% ============================================================
-    %% DATA: SAF / AUDIO HELPERS
-    %% ============================================================
-    class AudioDocument {
-        <<data>>
-        +documentId String
-        +name String
-        +mimeType String
-        +modifiedAt Long
-        +sizeBytes Long
+    class Format {
+        <<utility>>
+        +listDateLabel(Long ms) String
+        +recordingDate(Long ms) String
+        +durationLabel(Long ms) String
+        +clockLabel(Long ms) String
+        +formatSize(Long bytes) String
+        +speakerTitle(Int speaker, Map names) String
     }
-    class TranscriptWord {
-        <<engine DTO>>
-        +text String
-        +startSeconds Double
-        +endSeconds Double
-        +speaker UInt
-    }
-    class AudioFiles {
-        <<file functions, Recordings.kt>>
-        +isAudioFile(name, mimeType) Boolean
-        +sortedAudioDocuments(documents) List~AudioDocument~
-        +groupTranscriptSegments(words) List~TranscriptSegment~
-    }
-    class FolderScan {
-        <<file functions, AppViewModel.kt>>
-        +queryFolder(context, treeUri) RecordingFolder
-    }
-    class RecordingFolder {
-        <<data>>
-        +name String
-        +recordings List~RecordingFolderFile~
-    }
-    class RecordingFolderFile {
-        <<data>>
-        +uri Uri
-        +name String
-        +modifiedAt Long
-        +sizeBytes Long
-    }
+}
 
-    %% ============================================================
-    %% INFRASTRUCTURE: ASR (gigastt-uniffi)
-    %% ============================================================
-    class NativeWorker {
-        <<object, ASR worker>>
-        -dispatcher
-        -engine Engine
-        +transcribe(context, recording, onCopyProgress, onDecodeStart) RecognitionOutput
-        -extensionFor(context, uri, name) String
-    }
-    class Engine {
-        <<uniffi>>
-        +transcribeFile(path) Transcript
-    }
-    class Transcript {
-        <<uniffi DTO>>
-        +words List~Word~
-        +durationS Double
-    }
-    class Word {
-        <<uniffi DTO>>
-        +text String
-        +startS Double
-        +endS Double
-        +speaker UInt
-    }
+%% ============================ Relationships ============================
+Recording --> Status : status
+RecordingRepository ..> Recording
+RecordingRepository ..> TranscriptSegment
+RecordingRepository ..> Summary
+SettingsRepository ..> AppSettings
+SpeechRecognizer ..> TranscriptSegment
+Summarizer ..> TranscriptSegment
 
-    %% ============================================================
-    %% INFRASTRUCTURE: LLM (llama.cpp) + MODELS
-    %% ============================================================
-    class LlmEngine {
-        <<object, LLM transport>>
-        +generate(context, prompt, maxTokens, onToken) String
-        +release()
-        -ensureLoaded(context, contextTokens) Long
-        -contextTokens(context) Int
-    }
-    class LlamaBridge {
-        <<JNI>>
-        +isAvailable() Boolean
-        +load(modelPath, contextTokens, threads) Long
-        +generate(handle, prompt, maxTokens, temperature, topP, repeatPenalty, onToken) Int
-        +cancel(handle)
-        +free(handle)
-        +cpuFeatures() String
-    }
-    class LlamaCallback {
-        <<JNI callback>>
-        +onToken(piece)
-    }
-    class LlmStore {
-        <<object, weights>>
-        +appEntry(context) AppEntry
-        +modelFile(context, entry) File
-        +isReady(context) Boolean
-        +download(context, onProgress)
-        +dir(context) File
-        +sizeMb(context) Long
-    }
-    class AppEntry {
-        <<data>>
-        +modelId String
-        +fileName String
-        +modelUrl String
-        +sizeBytes Long
-    }
-    class ModelStore {
-        <<object, weights>>
-        +FILES List~ModelFile~
-        +dir(context) File
-        +isReady(context) Boolean
-        +download(context, onProgress)
-    }
-    class ModelFile {
-        <<data>>
-        +localName String
-        +sha256 String
-        +downloadUrl String
-    }
+RecordingProcessor --> RecordingRepository
+RecordingProcessor --> SpeechRecognizer
+RecordingProcessor --> Summarizer
+RecordingProcessor --> ProcessingProgress
+ProcessingProgress --> ProcessingStage
+RecordingProcessor ..> Recording
 
-    %% ============================================================
-    %% DI
-    %% ============================================================
-    class AppContainer {
-        <<di>>
-        +recordings RecordingRepository
-        +settings SettingsRepository
-        +observeRecordings ObserveRecordingsUseCase
-        +observeRecordingDetails ObserveRecordingDetailsUseCase
-        +scanRecordings ScanRecordingsUseCase
-        +processRecording ProcessRecordingUseCase
-        +buildSummary BuildSummaryUseCase
-        +toggleFavourite ToggleFavouriteUseCase
-        +deleteRecording DeleteRecordingUseCase
-        +get(context) AppContainer
-    }
+LlmSummarizer ..|> Summarizer
+LlmSummarizer --> LlmEngine
+LlmSummarizer --> LlmBudget
+LlmSummarizer --> SummaryPrompts
+LlmSummarizer --> TranscriptChunker
+LlmSummarizer --> SummaryVerifier
 
-    %% ============================================================
-    %% RELATIONS: PRESENTATION
-    %% ============================================================
-    MainActivity --> AppViewModel : creates
-    MainActivity --> Call2SummaryApp : setContent
-    MainActivity ..> LlmEngine : release on destroy
+AsrEngine ..|> SpeechRecognizer
+AsrEngine --> ModelStore
+AsrEngine ..> TranscriptSegment
+AsrEngine ..> Word
 
-    Call2SummaryApp --> AppUiState : reads
-    Call2SummaryApp --> OnboardingScreens
-    Call2SummaryApp --> RecordingsScreens
-    Call2SummaryApp --> RecordingDetailScreen
-    Call2SummaryApp --> UiKit
-    Call2SummaryApp --> MainTab
+RecordingRepositoryImpl ..|> RecordingRepository
+RecordingRepositoryImpl --> AppDatabase
+RecordingRepositoryImpl --> RecordingDao
+RecordingRepositoryImpl ..> RecordingEntity
+RecordingRepositoryImpl ..> SegmentEntity
+RecordingRepositoryImpl ..> SummaryEntity
+RecordingRepositoryImpl ..> Recording
+RecordingRepositoryImpl ..> TranscriptSegment
+RecordingRepositoryImpl ..> Summary
 
-    OnboardingScreens --> UiKit
-    RecordingsScreens --> UiKit
-    RecordingsScreens --> Formatters
-    RecordingDetailScreen --> UiKit
-    RecordingDetailScreen --> Formatters
-    RecordingDetailScreen --> PlayerUi
-    PlayerUi --> RecordingPlayer
+SettingsRepositoryImpl ..|> SettingsRepository
+SettingsRepositoryImpl ..> AppSettings
 
-    AppViewModel --> AppUiState : holds
-    AppUiState --> AppScreen
-    AppUiState --> MainTab
-    AppUiState --> Recording
-    AppUiState --> Transcription
-    AppUiState --> Summary
+AppDatabase --> RecordingDao
+RecordingDao --> RecordingEntity
+RecordingDao --> SegmentEntity
+RecordingDao --> SummaryEntity
+RecordingDao --> RecordingWithPreview
+RecordingWithPreview --> RecordingEntity
+RecordingEntity "1" --> "*" SegmentEntity : recordingId
+RecordingEntity "1" --> "0..1" SummaryEntity : recordingId
 
-    %% ============================================================
-    %% RELATIONS: DOMAIN
-    %% ============================================================
-    Recording --> RecordingStatus
-    RecordingDetails --> Recording
-    RecordingDetails --> Transcription
-    RecordingDetails --> Summary
-    Transcription --> TranscriptSegment
-    TranscriptSegment --> Speaker
+AudioFileScanner --> AudioFolder
+AudioFolder "1" --> "*" AudioFile
+FolderSync --> AudioFileScanner
+FolderSync --> RecordingRepository
+FolderSync --> SyncResult
+SyncResult --> AudioFolder
+SyncResult --> Recording
+FolderObserver ..> FolderSync : сигнал изменения папки
 
-    AppViewModel --> AppContainer : delegates
-    AppContainer --> RecordingRepository
-    AppContainer --> SettingsRepository
-    AppContainer --> GigaSttDatabase
-    AppContainer --> ObserveRecordingsUseCase
-    AppContainer --> ObserveRecordingDetailsUseCase
-    AppContainer --> ScanRecordingsUseCase
-    AppContainer --> ProcessRecordingUseCase
-    AppContainer --> BuildSummaryUseCase
-    AppContainer --> ToggleFavouriteUseCase
-    AppContainer --> DeleteRecordingUseCase
-    AppContainer ..> LlmBudget : sizes chunks
+ModelDownloader --> ModelStore
+ModelDownloader --> LlmStore
+ModelDownloader ..> HttpFetch
+ModelStore --> ModelFile
+ModelStore --> HttpFetch
+LlmStore --> AppEntry
+LlmStore --> HttpFetch
+LlmStore --> MiniJson
+LlmEngine --> LlmStore
+LlmEngine --> LlamaBridge
 
-    ObserveRecordingsUseCase --> RecordingRepository
-    ObserveRecordingDetailsUseCase --> RecordingRepository
-    ScanRecordingsUseCase --> RecordingRepository
-    ScanRecordingsUseCase --> SettingsRepository
-    ScanRecordingsUseCase ..> ScanResult
-    ProcessRecordingUseCase --> RecordingRepository
-    ProcessRecordingUseCase ..> RecognitionOutput
-    ProcessRecordingUseCase ..> ProcessingResult
-    ToggleFavouriteUseCase --> RecordingRepository
-    DeleteRecordingUseCase --> RecordingRepository
+FolderScanWorker --> FolderSync
+FolderScanWorker --> RecordingProcessor
+FolderScanWorker --> ProgressNotifications
+FolderScanWorker ..> App
+BackgroundScan ..> FolderScanWorker
 
-    BuildSummaryUseCase --> TranscriptChunker
-    BuildSummaryUseCase --> SummaryPrompts
-    BuildSummaryUseCase --> SummaryFormatter
-    BuildSummaryUseCase --> SummaryVerifier
-    BuildSummaryUseCase ..> SummaryProgress
-    BuildSummaryUseCase ..> SummaryResult
-    TranscriptChunker --> TokenEstimator
-    TranscriptChunker ..> TranscriptChunk
-    TranscriptChunk --> TranscriptSegment
-    SummaryFormatter ..> SummaryPrompts
+MainViewModel --> RecordingRepository
+MainViewModel --> SettingsRepository
+MainViewModel --> ModelDownloader
+MainViewModel --> FolderSync
+MainViewModel --> FolderObserver
+MainViewModel --> RecordingProcessor
+MainViewModel --> ProgressNotifications
+MainViewModel --> BackgroundScan
+MainViewModel --> ListUiState
+MainViewModel ..> App
 
-    %% ============================================================
-    %% RELATIONS: DATA
-    %% ============================================================
-    RoomRecordingRepository ..|> RecordingRepository
-    DataStoreSettingsRepository ..|> SettingsRepository
+DetailViewModel --> RecordingRepository
+DetailViewModel --> SettingsRepository
+DetailViewModel --> RecordingProcessor
+DetailViewModel --> DetailUiState
+DetailViewModel ..> App
 
-    RoomRecordingRepository --> GigaSttDatabase
-    RoomRecordingRepository --> RecordingMappers
-    RoomRecordingRepository ..> Recording
-    RoomRecordingRepository ..> RecordingDetails
-    SettingsRepository ..> Settings
+AppViewModelFactory --> App
+AppViewModelFactory ..> MainViewModel : creates
+AppViewModelFactory ..> DetailViewModel : creates
 
-    GigaSttDatabase --> CallRecordDao
-    GigaSttDatabase --> TranscriptionDao
-    GigaSttDatabase --> SummaryDao
+App --> AppContainer
+AppContainer --> AppDatabase
+AppContainer --> RecordingRepository
+AppContainer --> SettingsRepository
+AppContainer --> AudioFileScanner
+AppContainer --> FolderSync
+AppContainer --> ModelDownloader
+AppContainer --> RecordingProcessor
+AppContainer ..> RecordingRepositoryImpl : создаёт
+AppContainer ..> SettingsRepositoryImpl : создаёт
+AppContainer ..> AsrEngine : создаёт
+AppContainer ..> LlmSummarizer : создаёт
 
-    CallRecordDao --> CallRecordEntity
-    CallRecordDao ..> RecordingPreviewRow
-    TranscriptionDao --> TranscriptionEntity
-    TranscriptionDao --> SpeakerEntity
-    TranscriptionDao --> TranscriptionSegmentEntity
-    SummaryDao --> SummaryEntity
+MainActivity --> App
+MainActivity --> MainViewModel
+MainActivity --> Call2SummaryApp
 
-    RecordingMappers ..> CallRecordEntity
-    RecordingMappers ..> Recording
-    RecordingMappers ..> SummaryEntity
-    RecordingMappers ..> Summary
-    RecordingMappers ..> TranscriptionSegmentEntity
-    RecordingMappers ..> TranscriptSegment
-
-    %% ============================================================
-    %% RELATIONS: SAF / ASR / LLM
-    %% ============================================================
-    AppViewModel ..> FolderScan : scans tree
-    FolderScan ..> RecordingFolder
-    RecordingFolder ..> RecordingFolderFile
-    RecordingFolderFile ..> AudioDocument
-    AudioFiles ..> AudioDocument
-    AudioFiles ..> TranscriptSegment
-
-    AppViewModel --> NativeWorker : transcribe
-    AppViewModel --> LlmEngine : generate
-    AppViewModel --> ModelStore : readiness
-    AppViewModel --> LlmStore : readiness
-
-    NativeWorker --> Engine
-    NativeWorker --> SpeakerNormalizer
-    NativeWorker --> AudioFiles : groups words
-    NativeWorker ..> TranscriptWord
-    NativeWorker ..> RecognitionOutput
-    Engine ..> Transcript
-    Transcript --> Word
-
-    LlmEngine --> LlamaBridge
-    LlmEngine --> LlmStore
-    LlmEngine --> LlmBudget
-    LlamaBridge --> LlamaCallback
-    LlmStore --> ModelStore
-    LlmStore ..> AppEntry
-    ModelStore ..> ModelFile
+Call2SummaryApp --> MainViewModel
+Call2SummaryApp --> DetailViewModel
+Call2SummaryApp --> OnboardingScreens
+Call2SummaryApp --> RecordingsScreens
+Call2SummaryApp --> SettingsScreens
+Call2SummaryApp --> DetailScreen
+OnboardingScreens --> ListUiState
+RecordingsScreens --> ListUiState
+RecordingsScreens --> Recording
+SettingsScreens --> ListUiState
+DetailScreen --> DetailUiState
+DetailScreen --> RecordingPlayer
+DetailScreen --> Components
+Components --> Format
+DetailScreen ..> Errors
+MainViewModel ..> Errors
+DetailViewModel ..> Errors
 ```
-
-## Пояснения к решениям
-
-- **Почему use case-ы, а не логика во ViewModel.** Конвейер «распознать → сохранить → при необходимости резюмировать» нужен и из UI, и из фоновой обработки; `ProcessRecordingUseCase` — единственная точка, где живут правила статусов.
-- **Почему движки передаются лямбдами.** `ProcessRecordingUseCase` и `BuildSummaryUseCase` не знают про `Engine`/`LlamaBridge`, поэтому тестируются на фейках без устройства.
-- **Почему настройки в DataStore, а не в таблице.** Набор настроек один; `AUDIO_SETTINGS` из ER-диаграммы осталась только как логическая сущность (ключи DataStore).
-- **Почему `RecordingPreviewRow` — отдельная проекция.** Список не должен тянуть полные тексты резюме и расшифровки; подзапросы отдают только первые строки.
-- **Границы слоёв.** `domain` не импортирует ни `androidx.room`, ни `android.net.Uri`, ни `uniffi`; `presentation` работает только с доменными моделями и `AppContainer`.
-
-## Вариант для сравнения
-
-`class-diagram-mvp.md` — та же предметная область, но глазами студента: MVVM и три слоя сохранены, а use case-ы, чанкинг, DI-контейнер и лишние сущности убраны как избыточные для MVP. В документе есть таблица «что упрощено и когда это сломается» — удобно, чтобы на защите показать разницу между учебным минимумом и текущим запасом.
-

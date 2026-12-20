@@ -1,16 +1,15 @@
-﻿package app.gigastt.demo.domain.summarizer
+package app.gigastt.demo.domain.summarizer
 
-/** Бюджет контекста локальной модели по объёму ОЗУ. */
+/**
+ * Бюджет контекста локальной LLM. Контекст выбирается по объёму ОЗУ устройства:
+ * на устройствах с 8+ ГБ доступен n_ctx=4096, на остальных — 2048.
+ */
 object LlmBudget {
     const val CONTEXT_HIGH_RAM = 4096
     const val CONTEXT_MID_RAM = 2048
-    const val HIGH_RAM_THRESHOLD_MB = 7_000
-
-    /** Служебная часть промпта и ответ модели. */
+    const val HIGH_RAM_THRESHOLD_MB = 7000
     const val PROMPT_OVERHEAD_TOKENS = 600
     const val ANSWER_TOKENS = 240
-
-    /** Токен русского текста ≈ 3 символа. */
     const val CHARS_PER_TOKEN = 3
 
     fun contextTokens(totalRamMb: Int): Int =

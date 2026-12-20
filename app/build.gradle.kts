@@ -18,7 +18,8 @@ android {
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Huawei Pura 80 = arm64. Native libs are built for arm64-v8a only.
-        ndk { abiFilters += "arm64-v8a" }
+        // x86_64 added for the Android emulator (Pixel 6 API 37).
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
     compileOptions {
@@ -60,15 +61,20 @@ val requiredNativeLibs = listOf(
     "libggml.so",
     "libggml-base.so",
     "libggml-cpu.so",
-    "libc++_shared.so"
+    "libc++_shared.so",
+    "libgigastt_uniffi.so",
+    "libonnxruntime.so"
 )
 
 val verifyNativeLibs by tasks.registering {
     group = "verification"
     description = "Проверяет, что в jniLibs есть библиотеки llama.cpp"
     doLast {
-        val dir = file("src/main/jniLibs/arm64-v8a")
-        val missing = requiredNativeLibs.filterNot { dir.resolve(it).isFile }
+        val abis = listOf("arm64-v8a", "x86_64")
+        val missing = abis.flatMap { abi ->
+            val dir = file("src/main/jniLibs/$abi")
+            requiredNativeLibs.filterNot { dir.resolve(it).isFile }.map { "$abi/$it" }
+        }
         if (missing.isNotEmpty()) {
             throw GradleException(
                 "Нет нативных библиотек в ${'$'}dir: ${'$'}{missing.joinToString()}\n" +
@@ -145,12 +151,15 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation(platform("androidx.compose:compose-bom:2024.09.02"))
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.5")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.5")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.5")
+    implementation("androidx.navigation:navigation-compose:2.8.2")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
