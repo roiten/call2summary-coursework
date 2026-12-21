@@ -12,4 +12,6 @@ interface SettingsRepository {
     suspend fun setConsent(accepted: Boolean)
     suspend fun setSpeakerName(recordingId: Long, speaker: Int, name: String)
     fun observeSpeakerNames(recordingId: Long): Flow<Map<Int, String>>
+    suspend fun clearSpeakerNames(recordingId: Long)
+    suspend fun clearAllSpeakerNames()
 }

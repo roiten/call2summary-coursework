@@ -2,11 +2,14 @@ package app.gigastt.demo.di
 
 import android.app.Application
 import androidx.room.Room
+import app.gigastt.demo.background.ProcessingScheduler
 import app.gigastt.demo.data.download.ModelDownloader
 import app.gigastt.demo.data.local.AppDatabase
+import app.gigastt.demo.data.processing.ProcessingStateStore
 import app.gigastt.demo.data.repository.RecordingRepositoryImpl
 import app.gigastt.demo.data.scanner.AudioFileScanner
 import app.gigastt.demo.data.scanner.FolderSync
+import app.gigastt.demo.data.scanner.FolderSyncCoordinator
 import app.gigastt.demo.data.service.AsrEngine
 import app.gigastt.demo.data.service.LlmSummarizer
 import app.gigastt.demo.data.settings.SettingsRepositoryImpl
@@ -41,6 +44,23 @@ class AppContainer(private val app: Application) {
 
     val downloader: ModelDownloader by lazy {
         ModelDownloader(app)
+    }
+
+    val processingState: ProcessingStateStore by lazy {
+        ProcessingStateStore(app)
+    }
+
+    val processingScheduler: ProcessingScheduler by lazy {
+        ProcessingScheduler(
+            context = app,
+            settings = settings,
+            downloader = downloader,
+            stateStore = processingState
+        )
+    }
+
+    val folderSyncCoordinator: FolderSyncCoordinator by lazy {
+        FolderSyncCoordinator(folderSync, processingScheduler)
     }
 
     val processor: RecordingProcessor by lazy {

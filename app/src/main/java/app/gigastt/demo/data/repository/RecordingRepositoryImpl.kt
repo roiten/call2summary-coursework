@@ -30,6 +30,9 @@ class RecordingRepositoryImpl(db: AppDatabase) : RecordingRepository {
 
     override suspend fun get(id: Long): Recording? = dao.get(id)?.toModel()
 
+    override suspend fun getSegments(recordingId: Long): List<TranscriptSegment> =
+        dao.getSegments(recordingId).map { it.toModel() }
+
     override suspend fun findByUri(uri: String): Recording? = dao.findByUri(uri)?.toModel()
 
     override suspend fun save(recording: Recording): Long {
@@ -48,8 +51,8 @@ class RecordingRepositoryImpl(db: AppDatabase) : RecordingRepository {
         dao.setFavourite(id, value)
     }
 
-    override suspend fun setStatus(id: Long, status: Recording.Status) {
-        dao.setStatus(id, status.name)
+    override suspend fun setStatus(id: Long, status: Int) {
+        dao.setStatus(id, status)
     }
 
     override suspend fun updateDuration(id: Long, durationMs: Long) {
@@ -76,6 +79,10 @@ class RecordingRepositoryImpl(db: AppDatabase) : RecordingRepository {
 
     override suspend fun resetProcessing() {
         dao.resetProcessing()
+    }
+
+    override suspend fun clearResults(recordingId: Long) {
+        dao.clearRecordingResults(recordingId)
     }
 
     override suspend fun clearResults() {

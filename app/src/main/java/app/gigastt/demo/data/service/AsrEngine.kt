@@ -1,7 +1,9 @@
 package app.gigastt.demo.data.service
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import app.gigastt.demo.ModelStore
@@ -9,13 +11,18 @@ import app.gigastt.demo.domain.model.TranscriptSegment
 import app.gigastt.demo.domain.service.SpeechRecognizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.gigastt_uniffi.Engine
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
+import kotlin.math.exp
 
 /**
  * Локальное распознавание речи через gigastt (GigaAM v3 + WeSpeaker, ONNX Runtime).
@@ -53,15 +60,43 @@ class AsrEngine(private val context: Context) : SpeechRecognizer {
                         output.write(buffer, 0, read)
                         copied += read
                         if (total > 0) {
-                            onProgress((copied.toFloat() / total.toFloat()).coerceIn(0f, 1f))
+                            val copyFraction = (copied.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                            onProgress(copyFraction * COPY_PROGRESS_SHARE)
                         }
                     }
                 }
             }
             coroutineContext.ensureActive()
-            onProgress(-1f)
-            val transcript = engine.transcribeFile(temp.absolutePath)
+            onProgress(COPY_PROGRESS_SHARE)
+            val durationMs = readDurationMs(temp)
+            val estimatedTotalMs = durationMs
+                .takeIf { it > 0L }
+                ?.let { (it * 0.55f).toLong().coerceAtLeast(MIN_ESTIMATED_MS) }
+                ?: DEFAULT_ESTIMATED_MS
+            val startedAt = SystemClock.elapsedRealtime()
+            val transcript = coroutineScope {
+                val ticker = launch(Dispatchers.Default) {
+                    while (isActive) {
+                        val elapsed = SystemClock.elapsedRealtime() - startedAt
+                        val fraction = (1.0 - exp(-elapsed.toDouble() / estimatedTotalMs.toDouble()))
+                            .coerceIn(0.0, 1.0)
+                        val estimate = COPY_PROGRESS_SHARE +
+                            (ESTIMATED_PROGRESS_CEILING - COPY_PROGRESS_SHARE) * fraction.toFloat()
+                        onProgress(estimate)
+                        delay(PROGRESS_TICK_MS)
+                    }
+                }
+                try {
+                    engine.transcribeFileWithDiarization(
+                        path = temp.absolutePath,
+                        diarization = true
+                    )
+                } finally {
+                    ticker.cancel()
+                }
+            }
             coroutineContext.ensureActive()
+            onProgress(1f)
             val words = transcript.words.map {
                 Word(text = it.text, start = it.startS, end = it.endS, speaker = it.speaker)
             }
@@ -79,6 +114,21 @@ class AsrEngine(private val context: Context) : SpeechRecognizer {
             if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
         } ?: 0L
     }.getOrDefault(0L)
+
+    private fun readDurationMs(file: File): Long {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.absolutePath)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull()
+                ?.takeIf { it > 0L }
+                ?: 0L
+        } catch (_: Throwable) {
+            0L
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
 
     private fun extensionFor(uri: Uri): String {
         val fromName = uri.lastPathSegment?.substringAfterLast('.', "") ?: ""
@@ -142,6 +192,12 @@ class AsrEngine(private val context: Context) : SpeechRecognizer {
     )
 
     companion object {
+        private const val COPY_PROGRESS_SHARE = 0.10f
+        private const val ESTIMATED_PROGRESS_CEILING = 0.95f
+        private const val PROGRESS_TICK_MS = 350L
+        private const val MIN_ESTIMATED_MS = 1_500L
+        private const val DEFAULT_ESTIMATED_MS = 15_000L
+
         @Volatile
         private var engineRef: Engine? = null
 

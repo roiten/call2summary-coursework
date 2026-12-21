@@ -2,6 +2,7 @@ package app.gigastt.demo.data.scanner
 
 import android.net.Uri
 import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.RecordingStatus
 import app.gigastt.demo.domain.repository.RecordingRepository
 
 data class SyncResult(
@@ -35,7 +36,7 @@ class FolderSync(
                 date = file.modifiedAt,
                 duration = 0,
                 isFavourite = false,
-                status = Recording.Status.NEW
+                status = RecordingStatus.NEW
             )
             val id = recordings.save(candidate)
             val saved = recordings.get(id)

@@ -13,10 +13,11 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import app.gigastt.demo.domain.model.RecordingStatus
 import kotlinx.coroutines.flow.Flow
 
 @Entity(
-    tableName = "recordings",
+    tableName = "recording",
     indices = [Index(value = ["fileUri"], unique = true)]
 )
 data class RecordingEntity(
@@ -26,11 +27,11 @@ data class RecordingEntity(
     val date: Long,
     val duration: Long,
     val isFavourite: Boolean = false,
-    val status: String = "NEW"
+    val status: Int = RecordingStatus.NEW
 )
 
 @Entity(
-    tableName = "segments",
+    tableName = "segment",
     foreignKeys = [
         ForeignKey(
             entity = RecordingEntity::class,
@@ -51,7 +52,7 @@ data class SegmentEntity(
 )
 
 @Entity(
-    tableName = "summaries",
+    tableName = "summary",
     foreignKeys = [
         ForeignKey(
             entity = RecordingEntity::class,
@@ -76,84 +77,95 @@ data class RecordingWithPreview(
 @Dao
 interface RecordingDao {
 
-    @Query("SELECT * FROM recordings ORDER BY date DESC")
+    @Query("SELECT * FROM recording ORDER BY date DESC")
     fun observeAll(): Flow<List<RecordingEntity>>
 
     @Query(
         """
         SELECT r.*,
-            (SELECT text FROM summaries WHERE recordingId = r.id) AS summaryPreview,
-            (SELECT text FROM segments WHERE recordingId = r.id ORDER BY startMs LIMIT 1) AS segmentPreview
-        FROM recordings r
+            (SELECT text FROM summary WHERE recordingId = r.id) AS summaryPreview,
+            (SELECT text FROM segment WHERE recordingId = r.id ORDER BY startMs LIMIT 1) AS segmentPreview
+        FROM recording r
         ORDER BY r.date DESC
         """
     )
     fun observeAllWithPreview(): Flow<List<RecordingWithPreview>>
 
-    @Query("SELECT * FROM recordings WHERE id = :id")
+    @Query("SELECT * FROM recording WHERE id = :id")
     fun observeOne(id: Long): Flow<RecordingEntity?>
 
-    @Query("SELECT * FROM recordings WHERE id = :id")
+    @Query("SELECT * FROM recording WHERE id = :id")
     suspend fun get(id: Long): RecordingEntity?
 
-    @Query("SELECT * FROM recordings WHERE fileUri = :uri LIMIT 1")
+    @Query("SELECT * FROM recording WHERE fileUri = :uri LIMIT 1")
     suspend fun findByUri(uri: String): RecordingEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(recording: RecordingEntity): Long
 
-    @Query("UPDATE recordings SET title = :title, date = :date, duration = :duration WHERE id = :id")
+    @Query("UPDATE recording SET title = :title, date = :date, duration = :duration WHERE id = :id")
     suspend fun updateMeta(id: Long, title: String, date: Long, duration: Long)
 
-    @Query("UPDATE recordings SET duration = :duration WHERE id = :id")
+    @Query("UPDATE recording SET duration = :duration WHERE id = :id")
     suspend fun updateDuration(id: Long, duration: Long)
 
-    @Query("UPDATE recordings SET isFavourite = :value WHERE id = :id")
+    @Query("UPDATE recording SET isFavourite = :value WHERE id = :id")
     suspend fun setFavourite(id: Long, value: Boolean)
 
-    @Query("UPDATE recordings SET status = :status WHERE id = :id")
-    suspend fun setStatus(id: Long, status: String)
+    @Query("UPDATE recording SET status = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: Int)
 
-    @Query("UPDATE recordings SET status = 'NEW' WHERE status = 'PROCESSING'")
+    @Query("UPDATE recording SET status = 0 WHERE status = 1")
     suspend fun resetProcessing()
 
-    @Query("UPDATE recordings SET status = 'NEW'")
+    @Query("UPDATE recording SET status = 0")
     suspend fun resetAllStatuses()
 
-    @Query("DELETE FROM recordings WHERE id = :id")
+    @Query("DELETE FROM recording WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("SELECT * FROM segments WHERE recordingId = :recordingId ORDER BY startMs ASC, id ASC")
+    @Query("SELECT * FROM segment WHERE recordingId = :recordingId ORDER BY startMs ASC, id ASC")
     fun observeSegments(recordingId: Long): Flow<List<SegmentEntity>>
 
-    @Query("SELECT COUNT(*) FROM segments WHERE recordingId = :recordingId")
+    @Query("SELECT * FROM segment WHERE recordingId = :recordingId ORDER BY startMs ASC, id ASC")
+    suspend fun getSegments(recordingId: Long): List<SegmentEntity>
+
+    @Query("SELECT COUNT(*) FROM segment WHERE recordingId = :recordingId")
     suspend fun segmentCount(recordingId: Long): Int
 
-    @Query("DELETE FROM segments WHERE recordingId = :recordingId")
+    @Query("DELETE FROM segment WHERE recordingId = :recordingId")
     suspend fun deleteSegments(recordingId: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSegments(segments: List<SegmentEntity>)
 
-    @Query("DELETE FROM segments")
+    @Query("DELETE FROM segment")
     suspend fun deleteAllSegments()
 
-    @Query("SELECT * FROM summaries WHERE recordingId = :recordingId")
+    @Query("SELECT * FROM summary WHERE recordingId = :recordingId")
     fun observeSummary(recordingId: Long): Flow<SummaryEntity?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSummary(summary: SummaryEntity)
 
-    @Query("DELETE FROM summaries WHERE recordingId = :recordingId")
+    @Query("DELETE FROM summary WHERE recordingId = :recordingId")
     suspend fun deleteSummary(recordingId: Long)
 
-    @Query("DELETE FROM summaries")
+    @Query("DELETE FROM summary")
     suspend fun deleteAllSummaries()
 
     @Transaction
     suspend fun replaceSegments(recordingId: Long, segments: List<SegmentEntity>) {
         deleteSegments(recordingId)
         insertSegments(segments)
+    }
+
+    /** Удаляет только результаты обработки одной записи, сама запись и статус NEW остаются. */
+    @Transaction
+    suspend fun clearRecordingResults(recordingId: Long) {
+        deleteSegments(recordingId)
+        deleteSummary(recordingId)
+        setStatus(recordingId, RecordingStatus.NEW)
     }
 
     @Transaction
@@ -166,7 +178,7 @@ interface RecordingDao {
 
 @Database(
     entities = [RecordingEntity::class, SegmentEntity::class, SummaryEntity::class],
-    version = 2,
+    version = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

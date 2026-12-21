@@ -1,7 +1,6 @@
 package app.gigastt.demo
 
 import android.app.Application
-import app.gigastt.demo.background.BackgroundScan
 import app.gigastt.demo.background.ProgressNotifications
 import app.gigastt.demo.di.AppContainer
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +22,5 @@ class App : Application() {
         appScope.launch {
             runCatching { container.recordings.resetProcessing() }
         }
-        BackgroundScan.schedule(this)
     }
 }

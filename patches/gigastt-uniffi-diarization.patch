@@ -1,0 +1,51 @@
+diff --git a/crates/gigastt-uniffi/src/lib.rs b/crates/gigastt-uniffi/src/lib.rs
+index e386690..37a1fd1 100644
+--- a/crates/gigastt-uniffi/src/lib.rs
++++ b/crates/gigastt-uniffi/src/lib.rs
+@@ -10,7 +10,8 @@
+ use std::sync::{Arc, Mutex};
+ 
+ use gigastt_core::inference::{
+-    Engine as CoreEngine, OwnedReservation, SessionTriplet, StreamingState, audio,
++    Engine as CoreEngine, OwnedReservation, SessionTriplet, StreamingState, TranscribeRequest,
++    TranscribeSource, audio,
+ };
+ 
+ uniffi::setup_scaffolding!();
+@@ -155,6 +156,36 @@ impl Engine {
+             duration_s: r.duration_s,
+         })
+     }
++
++    /// Transcribe an audio file and optionally enable the built-in offline
++    /// speaker diarization (WeSpeaker encoder from `model_dir`, `diarization`
++    /// feature). When enabled, each returned word carries a zero-based speaker
++    /// label; if the speaker encoder is unavailable the transcript is still
++    /// returned without labels.
++    pub fn transcribe_file_with_diarization(
++        &self,
++        path: String,
++        diarization: bool,
++    ) -> Result<Transcript, GigasttFfiError> {
++        let mut guard = self
++            .inner
++            .pool
++            .checkout_blocking()
++            .map_err(|_| GigasttFfiError::PoolExhausted)?;
++        let r = self
++            .inner
++            .transcribe_request(
++                TranscribeRequest::new(TranscribeSource::Path(&path))
++                    .with_diarization(diarization),
++                &mut guard,
++            )
++            .map_err(GigasttFfiError::from)?;
++        Ok(Transcript {
++            text: r.text,
++            words: r.words.into_iter().map(word_from).collect(),
++            duration_s: r.duration_s,
++        })
++    }
+ }
+ 
+ struct StreamInner {

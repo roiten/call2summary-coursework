@@ -15,11 +15,12 @@ interface RecordingRepository {
     fun observeSummary(recordingId: Long): Flow<Summary>
 
     suspend fun get(id: Long): Recording?
+    suspend fun getSegments(recordingId: Long): List<TranscriptSegment>
     suspend fun findByUri(uri: String): Recording?
     /** Возвращает id существующей записи для того же URI либо создаёт новую. */
     suspend fun save(recording: Recording): Long
     suspend fun setFavourite(id: Long, value: Boolean)
-    suspend fun setStatus(id: Long, status: Recording.Status)
+    suspend fun setStatus(id: Long, status: Int)
     suspend fun updateDuration(id: Long, durationMs: Long)
     suspend fun hasSegments(id: Long): Boolean
     suspend fun saveSegments(recordingId: Long, segments: List<TranscriptSegment>)
@@ -28,6 +29,8 @@ interface RecordingRepository {
     suspend fun delete(id: Long)
     /** Сбрасывает зависшие PROCESSING после перезапуска процесса. */
     suspend fun resetProcessing()
+    /** Удаляет только обработку записи (сегменты и резюме), сбрасывает статус в NEW. */
+    suspend fun clearResults(recordingId: Long)
     /** Удаляет все расшифровки и резюме, оставляя записи и аудиофайлы. */
     suspend fun clearResults()
 }

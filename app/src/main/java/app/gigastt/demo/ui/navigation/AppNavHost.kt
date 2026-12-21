@@ -232,6 +232,7 @@ fun Call2SummaryApp(viewModel: MainViewModel) {
                         onCancel = { detailViewModel.cancel() },
                         onToggleFavourite = { detailViewModel.toggleFavourite() },
                         onDeleteSummary = { detailViewModel.deleteSummary() },
+                        onDeleteProcessing = { detailViewModel.deleteProcessing() },
                         onSaveSpeakerNames = { detailViewModel.saveSpeakerNames(it) },
                         onDeleteConfirmed = { deleteAudio ->
                             detailViewModel.delete(deleteAudio) {

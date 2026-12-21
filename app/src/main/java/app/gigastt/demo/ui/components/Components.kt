@@ -71,6 +71,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.text.KeyboardOptions
 import app.gigastt.demo.RecordingPlayer
 import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.RecordingStatus
 import app.gigastt.demo.domain.usecase.ProcessingProgress
 import app.gigastt.demo.domain.usecase.ProcessingStage
 import app.gigastt.demo.presentation.MainTab
@@ -999,7 +1000,7 @@ fun RecordingRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val failed = recording.status == Recording.Status.FAILED
+    val failed = recording.status == RecordingStatus.FAILED
     val titleColor = if (failed) HarmonyError else HarmonyOnSurface
     val (badgeText, badgeBackground, badgeColor) = rowBadge(recording, progress)
     val preview = when {
@@ -1094,14 +1095,15 @@ private fun rowBadge(
         return Triple(text, HarmonyContainerHigh, HarmonyOnSurfaceVariant)
     }
     return when (recording.status) {
-        Recording.Status.NEW -> Triple("В очереди на обработку", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
-        Recording.Status.PROCESSING -> Triple("Обработка…", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
-        Recording.Status.FAILED -> Triple("ERR", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
-        Recording.Status.DONE -> when {
+        RecordingStatus.NEW -> Triple("В очереди на обработку", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
+        RecordingStatus.PROCESSING -> Triple("Обработка…", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
+        RecordingStatus.FAILED -> Triple("ERR", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
+        RecordingStatus.DONE -> when {
             recording.hasSummary -> Triple("Резюме", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
             recording.hasTranscript -> Triple("Транскрипт", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
             else -> Triple("Готово", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
         }
+        else -> Triple("Готово", HarmonyContainerHigh, HarmonyOnSurfaceVariant)
     }
 }
 

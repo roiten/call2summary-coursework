@@ -6,38 +6,30 @@ import android.provider.DocumentsContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gigastt.demo.App
-import app.gigastt.demo.background.BackgroundScan
+import app.gigastt.demo.background.FolderWatchService
 import app.gigastt.demo.background.ProgressNotifications
 import app.gigastt.demo.data.local.AppDatabase
-import app.gigastt.demo.data.scanner.FolderObserver
 import app.gigastt.demo.domain.model.Recording
 import app.gigastt.demo.domain.repository.RecordingRepository
 import app.gigastt.demo.domain.repository.SettingsRepository
 import app.gigastt.demo.domain.usecase.RecordingProcessor
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
-import kotlinx.coroutines.job
 
-@OptIn(FlowPreview::class)
 class MainViewModel(private val app: App) : ViewModel() {
 
     private val recordings: RecordingRepository = app.container.recordings
     private val settingsRepo: SettingsRepository = app.container.settings
     private val downloader = app.container.downloader
-    private val folderSync = app.container.folderSync
+    private val folderSyncCoordinator = app.container.folderSyncCoordinator
+    private val processingScheduler = app.container.processingScheduler
     private val processor: RecordingProcessor = app.container.processor
 
     private val _state = MutableStateFlow(ListUiState())
@@ -47,7 +39,6 @@ class MainViewModel(private val app: App) : ViewModel() {
     private var sessionReady = false
     private var activeFolderUri: Uri? = null
     private var folderJob: Job? = null
-    private var observerJob: Job? = null
     private var downloadJob: Job? = null
     private val downloadGeneration = AtomicLong(0L)
 
@@ -74,18 +65,44 @@ class MainViewModel(private val app: App) : ViewModel() {
         }
 
         viewModelScope.launch {
+            folderSyncCoordinator.state.collect { snapshot ->
+                val message = snapshot.error?.let { failureMessage(it) }
+                _state.update { current ->
+                    val hadFolderError = current.folderError != null
+                    current.copy(
+                        folderName = if (snapshot.folderUri != null) snapshot.folderName else current.folderName,
+                        folderFileCount = if (snapshot.folderUri != null) snapshot.fileCount else current.folderFileCount,
+                        folderLoading = snapshot.loading,
+                        folderError = when {
+                            message != null -> message
+                            snapshot.folderUri != null && !snapshot.loading -> null
+                            else -> current.folderError
+                        },
+                        error = when {
+                            message != null -> message
+                            hadFolderError && snapshot.folderUri != null && !snapshot.loading -> null
+                            else -> current.error
+                        },
+                        storageBytes = if (!snapshot.loading && snapshot.error == null && snapshot.folderUri != null) {
+                            currentDatabaseBytes()
+                        } else {
+                            current.storageBytes
+                        }
+                    )
+                }
+            }
+        }
+
+        viewModelScope.launch {
             settingsRepo.settings.collect { settings ->
                 val parsed = settings.folderUri?.let(Uri::parse)
                 val accessible = parsed != null && hasFolderAccess(parsed)
                 if (sessionReady && parsed != null && parsed != activeFolderUri && accessible) {
                     activeFolderUri = parsed
-                    observerJob?.cancel()
-                    folderJob?.cancel()
-                    folderJob = viewModelScope.launch { syncFolder(parsed) }
-                    startFolderObserver(parsed)
-                } else if (parsed == null) {
+                    startWatchService(forceRestart = true)
+                } else if (sessionReady && parsed == null && activeFolderUri != null) {
                     activeFolderUri = null
-                    observerJob?.cancel()
+                    FolderWatchService.stop(app)
                 }
                 _state.update {
                     it.copy(
@@ -132,11 +149,12 @@ class MainViewModel(private val app: App) : ViewModel() {
             if (parsed != null) {
                 if (hasFolderAccess(parsed)) {
                     activeFolderUri = parsed
-                    syncFolder(parsed)
-                    startFolderObserver(parsed)
-                    BackgroundScan.runNow(app)
+                    if (!FolderWatchService.isRunning()) {
+                        startWatchService(forceRestart = false)
+                    }
                 } else {
                     activeFolderUri = null
+                    FolderWatchService.stop(app)
                     _state.update {
                         it.copy(
                             folderUri = null,
@@ -164,74 +182,11 @@ class MainViewModel(private val app: App) : ViewModel() {
         File(path).length()
     }.getOrDefault(0L)
 
-    private suspend fun syncFolder(uri: Uri): Boolean {
-        _state.update { it.copy(folderLoading = true, loading = true, folderError = null, error = null) }
-        return try {
-            val result = withContext(Dispatchers.IO) { folderSync.sync(uri) }
-            _state.update {
-                it.copy(
-                    folderUri = uri,
-                    folderName = result.folder.name,
-                    folderFileCount = result.folder.files.size,
-                    folderLoading = false,
-                    loading = false,
-                    storageBytes = currentDatabaseBytes()
-                )
-            }
-            maybeAutoProcess(result.newRecordings)
-            true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            val message = failureMessage(error)
-            _state.update {
-                it.copy(
-                    folderLoading = false,
-                    loading = false,
-                    folderError = message,
-                    error = message
-                )
-            }
-            false
-        }
-    }
-
-    private suspend fun maybeAutoProcess(newRecordings: List<Recording>) {
-        if (newRecordings.isEmpty()) return
-        val settings = settingsRepo.current()
-        val enabled = settings.consentAccepted && settings.autoTranscribe &&
-            settings.autoTranscribeEnabledAt > 0L
-        if (!enabled) return
-        val speechReady = downloader.speechReady()
-        if (!speechReady) return
-        val pending = newRecordings.filter { it.date >= settings.autoTranscribeEnabledAt }
-        if (pending.isEmpty()) return
-        app.appScope.launch {
-            for (recording in pending) {
-                if (processor.isRunning(recording.id)) continue
-                ProgressNotifications.notifyProcessing(
-                    app,
-                    "Обработка записей",
-                    recording.title,
-                    null
-                )
-                runCatching { processor.process(recording.id, settings.autoSummary) }
-            }
-            ProgressNotifications.cancelProcessing(app)
-        }
-    }
-
-    private fun startFolderObserver(uri: Uri) {
-        observerJob?.cancel()
-        observerJob = viewModelScope.launch {
-            FolderObserver.observe(app, uri)
-                .debounce(900)
-                .collect {
-                    if (activeFolderUri == uri) {
-                        folderJob?.cancel()
-                        folderJob = viewModelScope.launch { syncFolder(uri) }
-                    }
-                }
+    private fun startWatchService(forceRestart: Boolean) {
+        if (!forceRestart && FolderWatchService.isRunning()) return
+        if (!FolderWatchService.start(app)) {
+            val message = "Не удалось запустить фоновое наблюдение за папкой."
+            _state.update { it.copy(folderError = message, error = message) }
         }
     }
 
@@ -275,10 +230,9 @@ class MainViewModel(private val app: App) : ViewModel() {
             settingsRepo.setFolder(uri.toString())
             activeFolderUri = uri
             folderJob?.cancel()
-            observerJob?.cancel()
-            val synced = syncFolder(uri)
-            startFolderObserver(uri)
-            if (synced) BackgroundScan.runNow(app)
+            // Даже если сервис уже запущен, onStartCommand перечитает URI и
+            // перезапустит наблюдатель без создания второго экземпляра.
+            startWatchService(forceRestart = true)
         }
     }
 
@@ -286,7 +240,15 @@ class MainViewModel(private val app: App) : ViewModel() {
         val uri = activeFolderUri ?: return
         viewModelScope.launch {
             folderJob?.cancel()
-            folderJob = viewModelScope.launch { syncFolder(uri) }
+            folderJob = viewModelScope.launch {
+                try {
+                    folderSyncCoordinator.sync(uri)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    // Ошибка уже сохранена в FolderSyncCoordinator.state и отображается в UI.
+                }
+            }
         }
     }
 
@@ -508,7 +470,6 @@ class MainViewModel(private val app: App) : ViewModel() {
         viewModelScope.launch {
             runCatching { settingsRepo.setAutoTranscribe(enabled) }
                 .onFailure { _state.update { s -> s.copy(error = failureMessage(it)) } }
-            if (enabled) BackgroundScan.runNow(app)
         }
     }
 
@@ -529,11 +490,13 @@ class MainViewModel(private val app: App) : ViewModel() {
     fun deleteRecording(recording: Recording, deleteAudio: Boolean) {
         viewModelScope.launch {
             try {
-                processor.cancel(recording.id)
+                processingScheduler.cancelForRecording(recording.id)
+                processor.cancelAndWait(recording.id)
                 if (deleteAudio) {
                     deleteAudioDocument(recording.fileUri)
                 }
                 recordings.delete(recording.id)
+                settingsRepo.clearSpeakerNames(recording.id)
                 _state.update { it.copy(storageBytes = currentDatabaseBytes()) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -546,7 +509,10 @@ class MainViewModel(private val app: App) : ViewModel() {
     fun clearAllResults() {
         viewModelScope.launch {
             try {
+                processingScheduler.cancelAll()
+                processor.cancelAllAndWait()
                 recordings.clearResults()
+                settingsRepo.clearAllSpeakerNames()
                 _state.update {
                     it.copy(
                         error = null,

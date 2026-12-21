@@ -5,20 +5,21 @@ import android.provider.DocumentsContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.gigastt.demo.App
+import app.gigastt.demo.background.ProcessingMode
 import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.RecordingStatus
 import app.gigastt.demo.domain.model.Summary
 import app.gigastt.demo.domain.model.TranscriptSegment
 import app.gigastt.demo.domain.repository.RecordingRepository
 import app.gigastt.demo.domain.repository.SettingsRepository
-import app.gigastt.demo.domain.usecase.ProcessingStage
 import app.gigastt.demo.domain.usecase.RecordingProcessor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetailViewModel(
@@ -29,12 +30,14 @@ class DetailViewModel(
     private val recordings: RecordingRepository = app.container.recordings
     private val settingsRepo: SettingsRepository = app.container.settings
     private val processor: RecordingProcessor = app.container.processor
+    private val scheduler = app.container.processingScheduler
 
     private val errorFlow = MutableStateFlow<String?>(null)
-    private val busyFlow = MutableStateFlow(false)
-    private val stageFlow = MutableStateFlow<ProcessingStage?>(null)
 
-    val streamingSummary: MutableStateFlow<String> = MutableStateFlow("")
+    /** Стриминг резюме приходит из RecordingProcessor (общего для UI и WorkManager). */
+    val streamingSummary: StateFlow<String> = processor.streamingSummaries
+        .map { it[id].orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     private data class DetailData(
         val recording: Recording?,
@@ -55,20 +58,17 @@ class DetailViewModel(
     val state: StateFlow<DetailUiState> = combine(
         dataFlow,
         processor.progress,
-        busyFlow,
-        stageFlow,
         errorFlow
-    ) { data, progressMap, busy, stageOverride, error ->
+    ) { data, progressMap, error ->
         val entry = progressMap[id]
-        val stage = entry?.stage ?: stageOverride
         val recording = data.recording
         DetailUiState(
             loading = false,
             recording = recording,
             segments = data.segments,
             summary = data.summary,
-            busy = busy || entry != null || recording?.status == Recording.Status.PROCESSING,
-            stage = stage,
+            busy = entry != null || recording?.status == RecordingStatus.PROCESSING,
+            stage = entry?.stage,
             progress = entry?.percent,
             error = error ?: if (recording == null) "Запись не найдена или удалена." else null,
             speakerNames = data.speakerNames
@@ -79,42 +79,28 @@ class DetailViewModel(
         initialValue = DetailUiState()
     )
 
-    init {
-        viewModelScope.launch {
-            val recording = recordings.get(id) ?: return@launch
-            val settings = settingsRepo.current()
-            if (recording.status == Recording.Status.NEW &&
-                settings.autoTranscribe &&
-                settings.consentAccepted
-            ) {
-                val speechReady = app.container.downloader.speechReady()
-                if (speechReady && !processor.isRunning(id)) {
-                    transcribe()
-                }
-            }
-        }
-    }
-
+    /**
+     * Ручной запуск расшифровки из открытой карточки: ставится в отдельную
+     * независимую ветку WorkManager и выполняется вне общей очереди.
+     */
     fun transcribe() {
-        if (busyFlow.value) return
         viewModelScope.launch {
             errorFlow.value = null
-            busyFlow.value = true
-            stageFlow.value = ProcessingStage.Transcribing
             try {
-                val error = processor.process(id, autoSummarize = false)
-                if (error != null) errorFlow.value = failureMessage(error)
-            } catch (_: CancellationException) {
-                errorFlow.value = null
-            } finally {
-                busyFlow.value = false
-                stageFlow.value = null
+                scheduler.enqueueManual(id, ProcessingMode.TRANSCRIBE)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                errorFlow.value = failureMessage(error)
             }
         }
     }
 
+    /**
+     * Ручной запуск резюмирования из открытой карточки: также отдельная
+     * независимая задача WorkManager вне общей очереди.
+     */
     fun summarize() {
-        if (busyFlow.value) return
         val segments = state.value.segments
         if (segments.isEmpty()) {
             errorFlow.value = "Сначала выполните расшифровку записи."
@@ -122,21 +108,12 @@ class DetailViewModel(
         }
         viewModelScope.launch {
             errorFlow.value = null
-            busyFlow.value = true
-            stageFlow.value = ProcessingStage.Summarizing
-            streamingSummary.value = ""
             try {
-                processor.summarize(id, segments) { piece ->
-                    streamingSummary.update { it + piece }
-                }
-            } catch (_: CancellationException) {
-                errorFlow.value = null
+                scheduler.enqueueManual(id, ProcessingMode.SUMMARIZE)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Throwable) {
                 errorFlow.value = failureMessage(error)
-            } finally {
-                busyFlow.value = false
-                stageFlow.value = null
-                streamingSummary.value = ""
             }
         }
     }
@@ -146,8 +123,17 @@ class DetailViewModel(
     }
 
     fun cancel() {
-        processor.cancel(id)
-        errorFlow.value = null
+        viewModelScope.launch {
+            errorFlow.value = null
+            try {
+                processor.cancelAndWait(id)
+                scheduler.cancelForRecording(id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                errorFlow.value = failureMessage(error)
+            }
+        }
     }
 
     fun clearError() {
@@ -169,6 +155,23 @@ class DetailViewModel(
         }
     }
 
+    /** Удаляет только обработку (расшифровку и резюме), запись и аудиофайл остаются. */
+    fun deleteProcessing() {
+        viewModelScope.launch {
+            errorFlow.value = null
+            try {
+                scheduler.cancelForRecording(id)
+                processor.cancelAndWait(id)
+                recordings.clearResults(id)
+                settingsRepo.clearSpeakerNames(id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                errorFlow.value = failureMessage(error)
+            }
+        }
+    }
+
     fun saveSpeakerNames(names: Map<Int, String>) {
         viewModelScope.launch {
             runCatching {
@@ -179,11 +182,13 @@ class DetailViewModel(
         }
     }
 
+    /** Удаляет запись вместе с обработкой; аудиофайл удаляется только по флагу. */
     fun delete(deleteAudio: Boolean, onDone: () -> Unit) {
         viewModelScope.launch {
             val recording = state.value.recording ?: return@launch
             try {
-                processor.cancel(id)
+                scheduler.cancelForRecording(id)
+                processor.cancelAndWait(id)
                 if (deleteAudio) {
                     try {
                         DocumentsContract.deleteDocument(
@@ -196,6 +201,7 @@ class DetailViewModel(
                     }
                 }
                 recordings.delete(id)
+                settingsRepo.clearSpeakerNames(id)
                 onDone()
             } catch (_: CancellationException) {
                 // Пользователь ушёл с экрана — запись уже удаляется в фоне.

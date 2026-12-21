@@ -1,6 +1,7 @@
 package app.gigastt.demo.domain.usecase
 
 import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.RecordingStatus
 import app.gigastt.demo.domain.model.TranscriptSegment
 import app.gigastt.demo.domain.repository.RecordingRepository
 import app.gigastt.demo.domain.service.SpeechRecognizer
@@ -44,6 +45,9 @@ class RecordingProcessor(
     private val _progress = MutableStateFlow<Map<Long, ProcessingProgress>>(emptyMap())
     val progress: StateFlow<Map<Long, ProcessingProgress>> = _progress.asStateFlow()
 
+    private val _streamingSummaries = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val streamingSummaries: StateFlow<Map<Long, String>> = _streamingSummaries.asStateFlow()
+
     fun isRunning(id: Long): Boolean = running.containsKey(id)
 
     fun isIdle(): Boolean = running.isEmpty()
@@ -52,25 +56,43 @@ class RecordingProcessor(
         running[id]?.cancel()
     }
 
+    fun cancelAll() {
+        running.values.forEach { it.cancel() }
+    }
+
+    /** Отменяет обработку и дожидается восстановления статуса записи. */
+    suspend fun cancelAndWait(id: Long) {
+        val job = running[id] ?: return
+        job.cancel()
+        job.join()
+    }
+
+    /** Отменяет все активные обработки и дожидается их завершения. */
+    suspend fun cancelAllAndWait() {
+        val jobs = running.values.toList()
+        jobs.forEach { it.cancel() }
+        jobs.forEach { it.join() }
+    }
+
     /**
      * Полная обработка записи. Возвращает ошибку либо null при успехе/дубликате.
      * Отмена корутины пробрасывается (CancellationException).
      */
     suspend fun process(id: Long, autoSummarize: Boolean): Throwable? = tracked(id) {
-        recordings.setStatus(id, Recording.Status.PROCESSING)
+        recordings.setStatus(id, RecordingStatus.PROCESSING)
         setProgress(id, ProcessingProgress(ProcessingStage.Transcribing, null))
         try {
             val recording = recordings.get(id)
                 ?: throw IllegalStateException("Запись не найдена")
-            val segments = recognizer.transcribe(recording.fileUri) { copyProgress ->
-                if (copyProgress < 0f) {
+            val segments = recognizer.transcribe(recording.fileUri) { transcriptionProgress ->
+                if (transcriptionProgress < 0f) {
                     setProgress(id, ProcessingProgress(ProcessingStage.Transcribing, null))
                 } else {
                     setProgress(
                         id,
                         ProcessingProgress(
                             ProcessingStage.Transcribing,
-                            (copyProgress * 15f).toInt().coerceIn(0, 15)
+                            (transcriptionProgress * 100f).toInt().coerceIn(0, 100)
                         )
                     )
                 }
@@ -84,7 +106,7 @@ class RecordingProcessor(
             if (autoSummarize) {
                 summarizeInternal(id, segments) {}
             }
-            recordings.setStatus(id, Recording.Status.DONE)
+            recordings.setStatus(id, RecordingStatus.DONE)
             null
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable) { restoreStatus(id, failed = false) }
@@ -104,7 +126,7 @@ class RecordingProcessor(
         onToken: suspend (String) -> Unit = {}
     ) {
         tracked(id) {
-            recordings.setStatus(id, Recording.Status.PROCESSING)
+            recordings.setStatus(id, RecordingStatus.PROCESSING)
             setProgress(id, ProcessingProgress(ProcessingStage.Summarizing, null))
             try {
                 summarizeInternal(id, segments, onToken)
@@ -132,9 +154,13 @@ class RecordingProcessor(
                 tokens++
                 val percent = (tokens * 100 / answerTokens).coerceIn(0, 95)
                 setProgress(id, ProcessingProgress(ProcessingStage.Summarizing, percent))
+                _streamingSummaries.update { map ->
+                    map + (id to ((map[id] ?: "") + piece))
+                }
                 onToken(piece)
             }
             recordings.saveSummary(id, summary)
+            setProgress(id, ProcessingProgress(ProcessingStage.Summarizing, 100))
         } finally {
             // Если резюме строилось внутри process(), прогресс сбрасывается в конце process().
         }
@@ -143,9 +169,9 @@ class RecordingProcessor(
     private suspend fun restoreStatus(id: Long, failed: Boolean) {
         val hasTranscript = recordings.hasSegments(id)
         val status = when {
-            hasTranscript -> Recording.Status.DONE
-            failed -> Recording.Status.FAILED
-            else -> Recording.Status.NEW
+            hasTranscript -> RecordingStatus.DONE
+            failed -> RecordingStatus.FAILED
+            else -> RecordingStatus.NEW
         }
         recordings.setStatus(id, status)
     }
@@ -162,6 +188,7 @@ class RecordingProcessor(
             running.remove(id, job)
             job.complete()
             clearProgress(id)
+            _streamingSummaries.update { it - id }
         }
     }
 

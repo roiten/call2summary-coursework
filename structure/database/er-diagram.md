@@ -1,52 +1,47 @@
-﻿> **Внимание:** в коде оставлены три таблицы - `recordings`, `segments`, `summaries` (см. `class-diagram-mvp.md`). Спикер хранится числом в `segments.speaker`. Ниже - прежняя расширенная схема.
-
-```mermaid
-
+﻿```mermaid
 erDiagram
-    CALL_RECORD ||--o| TRANSCRIPTION : has
-    CALL_RECORD ||--o| SUMMARY : has
-    CALL_RECORD ||--o{ SPEAKER : contains
-    TRANSCRIPTION ||--o{ TRANSCRIPTION_SEGMENT : consists_of
-    SPEAKER ||--o{ TRANSCRIPTION_SEGMENT : speaks
-    AUDIO_SETTINGS {
-        INTEGER id PK
-        TEXT audio_dir_uri
-        BOOLEAN auto_trinscribe_enabled
-        BOOLEAN auto_summary_enabled
-        INTEGER created_at
-    }
-    CALL_RECORD {
-        INTEGER id PK
+    recording ||--o{ segment : "содержит"
+    recording ||--o| summary : "включает"
+
+    recording {
+        INTEGER id PK "autoGenerate"
         TEXT title
-        TEXT file_uri UK
-        INTEGER duration
-        INTEGER datetime
-        BOOLEAN is_favourite
-        TEXT status
+        TEXT fileUri UK "unique index"
+        INTEGER date "время изменения файла, мс"
+        INTEGER duration "длительность, мс"
+        BOOLEAN isFavourite
+        INTEGER status "0 — новая, 1 — обрабатывается, 2 — готова, 3 — ошибка"
     }
-    TRANSCRIPTION {
-        INTEGER id PK
-        INTEGER call_id FK,UK
-    }
-    SUMMARY {
-        INTEGER id PK
-        INTEGER call_id FK,UK
-        TEXT text
-    }
-    SPEAKER {
-        INTEGER id PK
-        INTEGER call_id FK
-        TEXT speaker_code
-        TEXT speaker_name
-        TEXT phone_number
-    }
-    TRANSCRIPTION_SEGMENT {
-        INTEGER id PK
-        INTEGER transcription_id FK
-        INTEGER speaker_id FK
-        INTEGER start_time
-        INTEGER end_time
+
+    segment {
+        INTEGER id PK "autoGenerate"
+        INTEGER recordingId FK "index"
+        INTEGER startMs
+        INTEGER endMs
+        INTEGER speaker "номер говорящего"
         TEXT text
     }
 
+    summary {
+        INTEGER recordingId PK,FK
+        TEXT text
+    }
 ```
+
+## Фактическая схема Room
+
+В `AppDatabase` (версия 4) ровно три таблицы: `recording`, `segment`, `summary`.
+Транскрипция хранится не отдельной сущностью и не JSON-строкой, а набором строк
+`segment`. Резюме — одна строка `summary` на запись; первичный ключ
+`summary` — это `recordingId`.
+
+Поле `recording.status` хранится как `INTEGER` — числовой код состояния:
+`0` — новая, `1` — обрабатывается, `2` — готова, `3` — ошибка.
+
+Настройки в Room не хранятся: `folder_uri`, `auto_transcribe`,
+`auto_transcribe_enabled_at`, `auto_summary`, `consent` и имена говорящих
+(`speaker_{recordingId}_{speaker}`) лежат в **DataStore Preferences**.
+
+Удаление записи каскадно удаляет её `segment` и `summary`; удаление только
+обработки удаляет строки `segment` и `summary` этой записи и возвращает
+`recording.status = 0` (новая), не трогая саму запись и аудиофайл.

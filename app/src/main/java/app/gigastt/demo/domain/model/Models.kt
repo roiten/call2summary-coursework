@@ -3,6 +3,19 @@ package app.gigastt.demo.domain.model
 /**
  * Доменные модели приложения. Не зависят от Android/Room/Compose.
  */
+
+/** Числовые коды статуса записи. Хранятся в БД как INTEGER. */
+object RecordingStatus {
+    /** Файл добавлен, но ещё не обработан. */
+    const val NEW = 0
+    /** Идёт распознавание или формирование резюме. */
+    const val PROCESSING = 1
+    /** Есть расшифровка (и, возможно, резюме). */
+    const val DONE = 2
+    /** Обработка завершилась ошибкой. */
+    const val FAILED = 3
+}
+
 data class Recording(
     val id: Long,
     val title: String,
@@ -12,28 +25,12 @@ data class Recording(
     /** Длительность аудио в миллисекундах. 0 — ещё неизвестна. */
     val duration: Long,
     val isFavourite: Boolean = false,
-    val status: Status = Status.NEW,
+    val status: Int = RecordingStatus.NEW,
     /** Короткий текст для списка: начало резюме или первая реплика. */
     val preview: String = "",
     val hasSummary: Boolean = false,
     val hasTranscript: Boolean = false
-) {
-    enum class Status {
-        /** Файл добавлен, но ещё не обработан. */
-        NEW,
-        /** Идёт распознавание или формирование резюме. */
-        PROCESSING,
-        /** Есть расшифровка (и, возможно, резюме). */
-        DONE,
-        /** Обработка завершилась ошибкой. */
-        FAILED;
-
-        companion object {
-            fun fromStored(value: String?): Status =
-                entries.firstOrNull { it.name == value } ?: NEW
-        }
-    }
-}
+)
 
 data class TranscriptSegment(
     val startMs: Long,

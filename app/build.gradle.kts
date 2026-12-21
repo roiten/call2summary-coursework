@@ -14,11 +14,11 @@ android {
         applicationId = "app.gigastt.demo"
         minSdk = 24
         targetSdk = 34
+        ndkVersion = "26.1.10909125"
         versionCode = 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Huawei Pura 80 = arm64. Native libs are built for arm64-v8a only.
-        // x86_64 added for the Android emulator (Pixel 6 API 37).
+        // Huawei Pura 80 = arm64; x86_64 — для Android-эмулятора.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 

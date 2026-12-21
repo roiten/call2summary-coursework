@@ -3,7 +3,9 @@ package app.gigastt.demo.background
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import app.gigastt.demo.R
@@ -12,6 +14,7 @@ import app.gigastt.demo.R
 object ProgressNotifications {
 
     const val CHANNEL = "call2summary_progress"
+    const val WATCH_NOTIFICATION_ID = 1000
     private const val MODEL_NOTIFICATION_ID = 1001
     private const val PROCESSING_NOTIFICATION_ID = 1002
 
@@ -50,9 +53,41 @@ object ProgressNotifications {
         manager(context)?.cancel(PROCESSING_NOTIFICATION_ID)
     }
 
-    fun processingNotification(context: Context, title: String, text: String): Notification {
+    fun processingNotification(
+        context: Context,
+        title: String,
+        text: String,
+        percent: Int? = null
+    ): Notification {
         ensureChannel(context)
-        return build(context, title, text, null)
+        return build(context, title, text, percent)
+    }
+
+    /** Обновляет карточку WorkManager-обработки с тем же notificationId. */
+    fun updateProcessingProgress(
+        context: Context,
+        notificationId: Int,
+        title: String,
+        text: String,
+        percent: Int?
+    ) {
+        ensureChannel(context)
+        manager(context)?.notify(notificationId, build(context, title, text, percent))
+    }
+
+    /** Постоянное уведомление Foreground Service наблюдения за папкой. */
+    fun watchNotification(context: Context): Notification {
+        ensureChannel(context)
+        return NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_graphic_eq)
+            .setContentTitle("Call2Summary")
+            .setContentText("Наблюдение за выбранной папкой")
+            .setContentIntent(contentIntent(context))
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
     }
 
     private fun build(context: Context, title: String, text: String, percent: Int?): Notification {
@@ -60,6 +95,8 @@ object ProgressNotifications {
             .setSmallIcon(R.drawable.ic_stat_graphic_eq)
             .setContentTitle(title)
             .setContentText(text)
+            .setContentIntent(contentIntent(context))
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setSilent(true)
@@ -70,6 +107,17 @@ object ProgressNotifications {
             builder.setProgress(0, 0, true)
         }
         return builder.build()
+    }
+
+    private fun contentIntent(context: Context): PendingIntent {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent().setPackage(context.packageName)
+        return PendingIntent.getActivity(
+            context,
+            0,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun manager(context: Context): NotificationManager? =

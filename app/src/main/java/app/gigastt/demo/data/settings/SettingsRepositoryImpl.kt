@@ -84,6 +84,30 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
                 .toMap()
         }
 
+    override suspend fun clearSpeakerNames(recordingId: Long) {
+        val prefix = speakerPrefix(recordingId)
+        dataStore.edit { prefs ->
+            removeKeys(prefs) { key -> key.startsWith(prefix) }
+        }
+    }
+
+    override suspend fun clearAllSpeakerNames() {
+        dataStore.edit { prefs ->
+            removeKeys(prefs) { key -> key.startsWith("speaker_") }
+        }
+    }
+
+    private fun removeKeys(
+        prefs: androidx.datastore.preferences.core.MutablePreferences,
+        predicate: (String) -> Boolean
+    ) {
+        val keys = prefs.asMap().keys.filter { predicate(it.name) }
+        for (key in keys) {
+            @Suppress("UNCHECKED_CAST")
+            prefs.remove(key as Preferences.Key<Any>)
+        }
+    }
+
     private fun speakerPrefix(recordingId: Long): String = "speaker_${recordingId}_"
 
     private companion object {

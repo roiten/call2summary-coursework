@@ -23,6 +23,18 @@ if [ ! -d "$SRC/.git" ]; then git clone https://github.com/ekhodzitsky/gigastt.g
 git -C "$SRC" fetch --quiet origin "$GIGASTT_COMMIT" 2>/dev/null || true
 git -C "$SRC" checkout --quiet "$GIGASTT_COMMIT"
 
+# Enable built-in speaker diarization in the UniFFI binding without losing the
+# patch on the next checkout of the pinned gigastt revision.
+DIARIZATION_PATCH="$ROOT/patches/gigastt-uniffi-diarization.patch"
+if [ -f "$DIARIZATION_PATCH" ]; then
+  if git -C "$SRC" apply --reverse --check "$DIARIZATION_PATCH" >/dev/null 2>&1; then
+    echo "   патч диаризации уже применён"
+  else
+    git -C "$SRC" apply "$DIARIZATION_PATCH"
+    echo "   применён патч диаризации UniFFI"
+  fi
+fi
+
 # 1) Official Microsoft onnxruntime-android AAR, version + SHA-256 pinned by gigastt.
 ORT_VER=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SRC/packaging/android/onnxruntime.json")
 mkdir -p "$WORK/arm64-v8a"

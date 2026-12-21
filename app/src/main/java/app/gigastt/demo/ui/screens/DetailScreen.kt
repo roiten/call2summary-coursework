@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.gigastt.demo.RecordingPlayer
 import app.gigastt.demo.domain.model.Recording
+import app.gigastt.demo.domain.model.RecordingStatus
 import app.gigastt.demo.domain.model.TranscriptSegment
 import app.gigastt.demo.presentation.DetailUiState
 import app.gigastt.demo.ui.clockLabel
@@ -124,6 +125,7 @@ fun DetailScreen(
     onCancel: () -> Unit,
     onToggleFavourite: () -> Unit,
     onDeleteSummary: () -> Unit,
+    onDeleteProcessing: () -> Unit,
     onSaveSpeakerNames: (Map<Int, String>) -> Unit,
     onDeleteConfirmed: (Boolean) -> Unit,
     onClearError: () -> Unit
@@ -135,6 +137,7 @@ fun DetailScreen(
     }
     var menuOpen by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteProcessingDialog by remember { mutableStateOf(false) }
     var showSpeakerDialog by remember { mutableStateOf(false) }
     var fragmentTarget by remember { mutableStateOf<FragmentTarget?>(null) }
     var speakerFilter by remember(recording?.id) { mutableStateOf<Int?>(null) }
@@ -264,21 +267,21 @@ fun DetailScreen(
                                 )
                             }
                         )
-                        recording.status == Recording.Status.NEW -> ReadyCard(
+                        recording.status == RecordingStatus.NEW -> ReadyCard(
                             title = "Запись ещё не обработана",
                             badge = "Ожидает",
                             message = "Расшифруем речь локально на телефоне и разделим реплики по собеседникам. Это можно сделать офлайн.",
                             buttonText = "Расшифровать",
                             onButton = onTranscribe
                         )
-                        recording.status == Recording.Status.FAILED -> ReadyCard(
+                        recording.status == RecordingStatus.FAILED -> ReadyCard(
                             title = "Не удалось обработать запись",
                             badge = "Ошибка",
                             message = "Проверьте, что файл не повреждён и модели загружены, затем повторите попытку.",
                             buttonText = "Повторить расшифровку",
                             onButton = onTranscribe
                         )
-                        recording.status == Recording.Status.PROCESSING -> ProcessingCard(
+                        recording.status == RecordingStatus.PROCESSING -> ProcessingCard(
                             title = "Обработка",
                             message = "Запись обрабатывается в фоне…",
                             percent = state.progress,
@@ -368,6 +371,20 @@ fun DetailScreen(
                         showSpeakerDialog = true
                     }
                     MenuRow(
+                        text = "Расшифровать заново",
+                        enabled = !state.busy
+                    ) {
+                        menuOpen = false
+                        onTranscribe()
+                    }
+                    MenuRow(
+                        text = "Составить резюме заново",
+                        enabled = !state.busy && state.hasTranscript
+                    ) {
+                        menuOpen = false
+                        onSummarize()
+                    }
+                    MenuRow(
                         text = "Удалить саммари",
                         enabled = state.hasSummary
                     ) {
@@ -389,7 +406,15 @@ fun DetailScreen(
                             .background(HarmonyOutlineVariant)
                     )
                     MenuRow(
-                        text = "Удалить всё",
+                        text = "Удалить обработку",
+                        enabled = state.hasTranscript || state.hasSummary || state.busy,
+                        destructive = true
+                    ) {
+                        menuOpen = false
+                        showDeleteProcessingDialog = true
+                    }
+                    MenuRow(
+                        text = "Удалить запись",
                         destructive = true
                     ) {
                         menuOpen = false
@@ -419,12 +444,26 @@ fun DetailScreen(
         )
     }
 
+    if (showDeleteProcessingDialog) {
+        HarmonyDialog(
+            onDismiss = { showDeleteProcessingDialog = false },
+            title = "Удалить обработку?",
+            message = "Расшифровка и резюме будут удалены с телефона. Запись и аудиофайл останутся.",
+            confirmText = "Удалить",
+            destructive = true,
+            onConfirm = {
+                showDeleteProcessingDialog = false
+                onDeleteProcessing()
+            }
+        )
+    }
+
     if (showDeleteDialog) {
         var deleteAudio by remember { mutableStateOf(false) }
         HarmonyDialog(
             onDismiss = { showDeleteDialog = false },
             title = "Удалить запись?",
-            message = "Расшифровка и резюме будут удалены с телефона. Это действие нельзя отменить.",
+            message = "Запись, расшифровка и резюме будут удалены с телефона. Это действие нельзя отменить.",
             confirmText = "Удалить",
             destructive = true,
             onConfirm = {

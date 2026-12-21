@@ -15,7 +15,7 @@ fun RecordingEntity.toModel(preview: String = ""): Recording = Recording(
     date = date,
     duration = duration,
     isFavourite = isFavourite,
-    status = Recording.Status.fromStored(status),
+    status = status,
     preview = preview
 )
 
@@ -36,7 +36,7 @@ fun Recording.toEntity(): RecordingEntity = RecordingEntity(
     date = date,
     duration = duration,
     isFavourite = isFavourite,
-    status = status.name
+    status = status
 )
 
 fun SegmentEntity.toModel(): TranscriptSegment = TranscriptSegment(
